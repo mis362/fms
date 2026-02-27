@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FMS — Full Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f0f4ff;--surface:#fff;--surface2:#f5f7ff;--border:#dde3f5;--accent:#5b6ef5;--accent2:#4353e8;--success:#22c992;--warning:#f59e0b;--danger:#f43f5e;--text:#1e2a4a;--muted:#8492b8;--card:#fff;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;background-image:radial-gradient(ellipse at 10% 0%,#dce4ff 0%,transparent 55%),radial-gradient(ellipse at 90% 100%,#e8f0ff 0%,transparent 50%);}
+
+/* LOGIN */
+.login-overlay{position:fixed;inset:0;background:rgba(30,42,74,0.55);backdrop-filter:blur(10px);z-index:999;display:flex;align-items:center;justify-content:center;padding:1rem;}
+.login-box{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:2.5rem 2rem;width:100%;max-width:400px;text-align:center;box-shadow:0 24px 60px rgba(67,83,232,0.18);}
+.login-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:2rem;color:var(--accent2);margin-bottom:0.3rem;}
+.login-logo span{color:var(--text);}
+.login-sub{color:var(--muted);font-size:0.85rem;margin-bottom:1.8rem;}
+.login-input{width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;color:var(--text);padding:0.7rem 1rem;font-size:0.95rem;font-family:'DM Sans',sans-serif;text-align:center;margin-bottom:1rem;}
+.login-input:focus{outline:none;border-color:var(--accent);}
+.login-btn{width:100%;background:var(--accent2);color:#fff;border:none;border-radius:10px;padding:0.75rem;font-size:0.95rem;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(67,83,232,0.25);}
+.login-btn:hover{background:#3544d4;}
+
+/* TOPBAR */
+.topbar{background:rgba(255,255,255,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:62px;position:sticky;top:0;z-index:100;box-shadow:0 1px 12px rgba(91,110,245,0.07);}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.25rem;color:var(--accent2);letter-spacing:-0.5px;}
+.logo span{color:var(--text);}
+.topbar-actions{display:flex;gap:0.6rem;align-items:center;}
+.user-chip{display:flex;align-items:center;gap:0.5rem;background:rgba(91,110,245,0.08);border:1px solid rgba(91,110,245,0.2);border-radius:20px;padding:0.3rem 0.9rem;font-size:0.8rem;font-weight:600;color:var(--accent2);}
+.user-avatar{width:26px;height:26px;border-radius:50%;background:var(--accent2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:800;}
+.btn{padding:0.42rem 1rem;border-radius:9px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.8rem;font-weight:600;transition:all 0.2s;}
+.btn-primary{background:var(--accent2);color:#fff;box-shadow:0 2px 10px rgba(67,83,232,0.25);}
+.btn-primary:hover{background:#3544d4;transform:translateY(-1px);}
+.btn-outline{background:transparent;color:var(--accent);border:1.5px solid var(--accent);}
+.btn-outline:hover{background:rgba(91,110,245,0.07);}
+.btn-success{background:var(--success);color:#fff;}
+.btn-danger{background:var(--danger);color:#fff;}
+.btn-warn{background:var(--warning);color:#fff;}
+.btn-sm{padding:0.28rem 0.65rem;font-size:0.72rem;}
+
+/* LAYOUT */
+.layout{display:flex;min-height:calc(100vh - 62px);}
+.sidebar{width:230px;background:var(--surface);border-right:1px solid var(--border);padding:1.2rem 0;flex-shrink:0;position:sticky;top:62px;height:calc(100vh - 62px);overflow-y:auto;box-shadow:2px 0 12px rgba(91,110,245,0.05);}
+.sidebar-label{font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;padding:0.5rem 1.2rem;}
+.nav-item{display:flex;align-items:center;gap:0.6rem;padding:0.55rem 1.2rem;cursor:pointer;color:var(--muted);font-size:0.81rem;font-weight:500;transition:all 0.15s;border-left:3px solid transparent;border-radius:0 8px 8px 0;margin-right:0.5rem;}
+.nav-item:hover{color:var(--accent);background:rgba(91,110,245,0.06);}
+.nav-item.active{color:var(--accent2);background:rgba(91,110,245,0.1);border-left-color:var(--accent2);font-weight:600;}
+.nav-item .icon{font-size:0.95rem;width:18px;text-align:center;}
+.sidebar-divider{border:none;border-top:1.5px solid var(--border);margin:0.6rem 1.2rem;}
+
+/* MAIN */
+.main{flex:1;padding:1.8rem;overflow-y:auto;}
+.page{display:none;}.page.active{display:block;}
+.page-header{margin-bottom:1.4rem;}
+.page-title{font-family:'Syne',sans-serif;font-size:1.55rem;font-weight:800;color:var(--text);}
+.page-subtitle{color:var(--muted);font-size:0.83rem;margin-top:0.2rem;}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0.9rem;margin-bottom:1.4rem;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1rem 1.2rem;box-shadow:0 2px 12px rgba(91,110,245,0.06);transition:transform 0.2s;}
+.stat-card:hover{transform:translateY(-2px);}
+.stat-label{font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;font-family:'DM Mono',monospace;}
+.stat-value{font-size:1.5rem;font-weight:800;font-family:'Syne',sans-serif;margin-top:0.25rem;}
+.stat-value.accent{color:var(--accent2);}.stat-value.success{color:var(--success);}.stat-value.warning{color:var(--warning);}.stat-value.danger{color:var(--danger);}
+
+/* TABLE */
+.table-wrap{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 2px 16px rgba(91,110,245,0.06);}
+.table-toolbar{display:flex;align-items:center;justify-content:space-between;padding:0.9rem 1.1rem;border-bottom:1px solid var(--border);gap:0.8rem;flex-wrap:wrap;background:var(--surface2);}
+.search-input{background:var(--surface);border:1.5px solid var(--border);border-radius:9px;color:var(--text);padding:0.38rem 0.75rem;font-size:0.8rem;font-family:'DM Sans',sans-serif;width:210px;}
+.search-input:focus{outline:none;border-color:var(--accent);}
+table{width:100%;border-collapse:collapse;font-size:0.79rem;}
+thead th{background:var(--surface2);color:var(--muted);text-transform:uppercase;font-size:0.64rem;letter-spacing:0.8px;font-family:'DM Mono',monospace;padding:0.7rem 0.9rem;text-align:left;white-space:nowrap;border-bottom:1.5px solid var(--border);}
+tbody tr{border-top:1px solid var(--border);transition:background 0.1s;}
+tbody tr:hover{background:rgba(91,110,245,0.03);}
+tbody td{padding:0.7rem 0.9rem;color:var(--text);vertical-align:middle;}
+.mono{font-family:'DM Mono',monospace;font-size:0.75rem;}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:0.2rem 0.6rem;border-radius:20px;font-size:0.67rem;font-weight:700;font-family:'DM Mono',monospace;}
+.badge-success{background:#dcfdf0;color:#0e9e6e;}.badge-warning{background:#fff3dc;color:#c47d00;}
+.badge-danger{background:#ffe4ea;color:#d4234a;}.badge-info{background:#eaedff;color:var(--accent2);}
+.badge-muted{background:#f0f2fa;color:var(--muted);}.badge-purple{background:#f3e8ff;color:#7c3aed;}
+.badge-ontime{background:#dcfdf0;color:#0e9e6e;}.badge-delayed{background:#ffe4ea;color:#d4234a;}
+.badge-pending{background:#fff3dc;color:#c47d00;}.badge-na{background:#f0f2fa;color:var(--muted);}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(30,42,74,0.35);backdrop-filter:blur(6px);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity 0.2s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:18px;width:100%;max-width:900px;max-height:92vh;overflow-y:auto;transform:translateY(20px);transition:transform 0.2s;box-shadow:0 20px 60px rgba(67,83,232,0.15);}
+.modal-overlay.open .modal{transform:translateY(0);}
+.modal-header{padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border-radius:18px 18px 0 0;position:sticky;top:0;z-index:10;}
+.modal-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.05rem;color:var(--text);}
+.modal-close{background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;padding:0.2rem 0.5rem;border-radius:6px;}
+.modal-close:hover{background:var(--border);}
+.modal-body{padding:1.4rem;}
+.modal-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:0.75rem;background:var(--surface2);border-radius:0 0 18px 18px;}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.9rem;}
+.form-group{display:flex;flex-direction:column;gap:0.35rem;}
+.form-group.full{grid-column:1/-1;}
+.form-group.col3{grid-template-columns:1fr 1fr 1fr;}
+label{font-size:0.68rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;font-family:'DM Mono',monospace;}
+input,select,textarea{background:var(--surface2);border:1.5px solid var(--border);border-radius:9px;color:var(--text);padding:0.5rem 0.75rem;font-size:0.83rem;font-family:'DM Sans',sans-serif;transition:border-color 0.15s;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,110,245,0.1);}
+input[readonly]{background:#eef0fa;color:var(--muted);cursor:default;}
+textarea{resize:vertical;min-height:65px;}
+.section-title{font-family:'Syne',sans-serif;font-size:0.8rem;font-weight:700;color:var(--accent2);padding:0.38rem 0.75rem;border-radius:7px;background:rgba(91,110,245,0.08);grid-column:1/-1;}
+.stage-block{grid-column:1/-1;border:1.5px solid var(--border);border-radius:12px;overflow:hidden;margin-top:0.2rem;}
+.stage-header{background:var(--surface2);padding:0.6rem 1rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.stage-title{font-family:'Syne',sans-serif;font-size:0.82rem;font-weight:700;color:var(--text);}
+.stage-meta{font-size:0.68rem;color:var(--muted);font-family:'DM Mono',monospace;}
+.stage-body{padding:0.9rem 1rem;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:0.8rem;}
+
+/* PURCHASE TIMELINE */
+.timeline{display:flex;flex-direction:column;gap:0;}
+.tl-row{display:grid;grid-template-columns:200px 1fr 1fr 1fr 1fr;gap:0;border-bottom:1px solid var(--border);min-height:52px;}
+.tl-row:last-child{border-bottom:none;}
+.tl-row:hover{background:rgba(91,110,245,0.02);}
+.tl-stage{padding:0.75rem 1rem;background:var(--surface2);border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:center;}
+.tl-stage-name{font-weight:700;font-size:0.78rem;color:var(--text);}
+.tl-stage-who{font-size:0.67rem;color:var(--muted);font-family:'DM Mono',monospace;margin-top:0.15rem;}
+.tl-cell{padding:0.6rem 0.8rem;border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:center;gap:0.2rem;}
+.tl-cell:last-child{border-right:none;}
+.tl-cell-label{font-size:0.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;font-family:'DM Mono',monospace;}
+.tl-cell-val{font-size:0.78rem;color:var(--text);font-weight:500;}
+.tl-header{display:grid;grid-template-columns:200px 1fr 1fr 1fr 1fr;background:var(--surface2);border-bottom:1.5px solid var(--border);}
+.tl-hcell{padding:0.6rem 0.8rem;font-size:0.63rem;font-family:'DM Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;border-right:1px solid var(--border);}
+.tl-hcell:last-child{border-right:none;}
+
+/* CARDS */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1rem;}
+.po-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.1rem;cursor:pointer;transition:all 0.2s;border-left:4px solid var(--border);box-shadow:0 2px 10px rgba(91,110,245,0.05);}
+.po-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(91,110,245,0.12);}
+.po-card.complete{border-left-color:var(--success);}.po-card.delayed{border-left-color:var(--danger);}.po-card.ontrack{border-left-color:var(--warning);}
+.po-card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.7rem;}
+.po-card-ref{font-family:'Syne',sans-serif;font-weight:800;font-size:0.95rem;}
+.po-card-meta{display:grid;grid-template-columns:1fr 1fr;gap:0.35rem 0.8rem;}
+.po-field{font-size:0.72rem;}
+.po-field-label{color:var(--muted);font-family:'DM Mono',monospace;font-size:0.6rem;text-transform:uppercase;}
+.progress-bar-wrap{background:#e8ecff;border-radius:4px;height:6px;overflow:hidden;margin-top:0.7rem;}
+.progress-bar{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent2),#818cf8);transition:width 0.4s;}
+
+/* ACTIVITY LOG */
+.log-entry{display:flex;gap:1rem;padding:0.85rem 1.1rem;border-bottom:1px solid var(--border);align-items:flex-start;}
+.log-entry:last-child{border-bottom:none;}
+.log-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0;margin-top:2px;}
+.log-icon.create{background:#dcfdf0;}.log-icon.edit{background:#eaedff;}.log-icon.delete{background:#ffe4ea;}
+.log-body{flex:1;}
+.log-action{font-size:0.82rem;font-weight:600;color:var(--text);}
+.log-meta{font-size:0.7rem;color:var(--muted);margin-top:0.15rem;font-family:'DM Mono',monospace;}
+.log-user{display:inline-flex;align-items:center;gap:0.3rem;background:rgba(91,110,245,0.08);border-radius:10px;padding:0.1rem 0.5rem;color:var(--accent2);font-weight:600;}
+
+/* SYNC BAR */
+.sync-bar{display:flex;align-items:center;gap:0.8rem;background:rgba(91,110,245,0.06);border:1.5px solid rgba(91,110,245,0.2);border-radius:12px;padding:0.7rem 1.1rem;margin-bottom:1.4rem;font-size:0.8rem;}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--success);animation:pulse 2s infinite;flex-shrink:0;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.sync-url-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:0.32rem 0.6rem;font-size:0.75rem;font-family:'DM Mono',monospace;}
+
+/* TOGGLE */
+.check-toggle{width:36px;height:20px;background:var(--border);border-radius:10px;position:relative;cursor:pointer;flex-shrink:0;transition:background 0.2s;border:none;}
+.check-toggle::after{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:all 0.2s;}
+.check-toggle.on{background:rgba(34,201,146,0.25);}
+.check-toggle.on::after{left:calc(100% - 18px);background:var(--success);}
+
+/* BC SECTION */
+.bc-section{grid-column:1/-1;background:rgba(124,58,237,0.05);border:1.5px solid rgba(124,58,237,0.2);border-radius:12px;padding:1rem 1.2rem;margin-top:0.3rem;}
+.bc-section-title{font-family:'Syne',sans-serif;font-size:0.8rem;font-weight:700;color:#7c3aed;margin-bottom:0.8rem;}
+
+/* STAGE LOCK */
+.stage-block.locked{opacity:0.5;pointer-events:none;}
+.stage-block.locked::after{content:'🔒 Complete previous step first';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(30,42,74,0.85);color:#fff;padding:0.4rem 0.9rem;border-radius:8px;font-size:0.75rem;font-weight:600;white-space:nowrap;z-index:5;}
+.stage-block{position:relative;}
+.stage-done-bar{display:flex;align-items:center;gap:0.8rem;padding:0.6rem 1rem;background:rgba(34,201,146,0.07);border-top:1px solid var(--border);}
+.stage-deadline{font-size:0.68rem;font-family:'DM Mono',monospace;color:var(--muted);padding:0 1rem 0.5rem;}
+.stage-deadline.overdue{color:var(--danger);font-weight:700;}
+.stage-deadline.done{color:var(--success);}
+.mark-done-btn{background:var(--success);color:#fff;border:none;border-radius:8px;padding:0.32rem 0.9rem;font-size:0.74rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.mark-done-btn.done{background:#dcfdf0;color:#0e9e6e;cursor:default;}
+.delay-reason-box{display:none;background:#fff3dc;border:1.5px solid #f59e0b;border-radius:9px;padding:0.6rem 0.8rem;margin-top:0.5rem;grid-column:1/-1;}
+.delay-reason-box label{color:#c47d00;}
+/* NOTIF */
+.notif{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:0.8rem 1.2rem;font-size:0.81rem;font-weight:500;z-index:500;transform:translateY(80px);opacity:0;transition:all 0.3s;max-width:300px;border-left:4px solid var(--success);box-shadow:0 8px 30px rgba(91,110,245,0.12);color:var(--text);}
+.notif.show{transform:translateY(0);opacity:1;}
+
+@media(max-width:768px){.sidebar{display:none;}.form-grid{grid-template-columns:1fr;}.stage-body{grid-template-columns:1fr 1fr;}.tl-row,.tl-header{grid-template-columns:120px 1fr 1fr 1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <div class="login-logo">FMS<span> Portal</span></div>
+    <div class="login-sub">Enter your name to continue</div>
+    <input class="login-input" id="loginName" type="text" placeholder="Your full name..." maxlength="50" onkeydown="if(event.key==='Enter')startSession()">
+    <button class="login-btn" onclick="startSession()">Continue →</button>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">FMS<span> Portal</span></div>
+  <div class="topbar-actions">
+    <div class="user-chip"><div class="user-avatar" id="userAvatar">?</div><span id="userNameDisplay">—</span></div>
+    <span id="sync-status" style="font-size:0.72rem;color:var(--muted);font-family:'DM Mono',monospace;">⬤ LOCAL</span>
+    <button class="btn btn-outline" onclick="openSyncModal()">⇅ Sheets</button>
+    <button class="btn btn-outline" onclick="openReminderSettings()" title="Reminder Email Settings" style="font-size:0.8rem;">⚙ Reminders</button>
+    <button class="btn btn-outline" onclick="downloadWithData()" title="Download app with all data embedded" style="font-size:0.8rem;background:#22c992;color:#fff;border-color:#22c992;">📤 Share</button>
+    <button id="reminderBell" class="btn" onclick="openReminderModal()" style="background:var(--warning);color:#fff;position:relative;display:none;">
+      🔔 <span id="reminderBellCount" style="font-family:'DM Mono',monospace;font-weight:800"></span>
+    </button>
+    <button class="btn btn-primary" id="topAddBtn" onclick="openAddShipment()">+ New Entry</button>
+  </div>
+</div>
+
+<div class="layout">
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div style="padding:0.3rem 0">
+    <div class="sidebar-label">Overview</div>
+    <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="icon">⬛</span> Dashboard</div>
+    <div class="nav-item" onclick="showPage('activitylog',this)"><span class="icon">📝</span> Activity Log</div>
+  </div>
+  <hr class="sidebar-divider">
+  <div>
+    <div class="sidebar-label">Import FMS</div>
+    <div class="nav-item" onclick="showPage('shipments',this)"><span class="icon">📦</span> All Shipments</div>
+    <div class="nav-item" onclick="showPage('pi',this)"><span class="icon">📄</span> PI Details</div>
+    <div class="nav-item" onclick="showPage('lc',this)"><span class="icon">🏦</span> Open LC</div>
+    <div class="nav-item" onclick="showPage('transport',this)"><span class="icon">✈</span> Transport</div>
+    <div class="nav-item" onclick="showPage('documents',this)"><span class="icon">📋</span> Documents</div>
+    <div class="nav-item" onclick="showPage('checklist',this)"><span class="icon">✔</span> Checklist</div>
+    <div class="nav-item" onclick="showPage('boe',this)"><span class="icon">📑</span> Bill of Entry</div>
+    <div class="nav-item" onclick="showPage('liner',this)"><span class="icon">⚓</span> Liner Charges</div>
+    <div class="nav-item" onclick="showPage('duty',this)"><span class="icon">💰</span> Duty Payment</div>
+    <div class="nav-item" onclick="showPage('waybill',this)"><span class="icon">🚚</span> Way Bill</div>
+    <div class="nav-item" onclick="showPage('delivery',this)"><span class="icon">📬</span> Delivery</div>
+    <div class="nav-item" onclick="showPage('quality',this)"><span class="icon">✅</span> Quality Check</div>
+  </div>
+  <hr class="sidebar-divider">
+  <div>
+    <div class="sidebar-label">LC / BC Register</div>
+    <div class="nav-item" onclick="showPage('lcbc_dashboard',this)"><span class="icon">🗂️</span> LC/BC Dashboard</div>
+    <div class="nav-item" onclick="showPage('lcbc_lc',this)"><span class="icon">🏦</span> LC Register</div>
+    <div class="nav-item" onclick="showPage('lcbc_invoice',this)"><span class="icon">🧾</span> Company Invoice</div>
+    <div class="nav-item" onclick="showPage('lcbc_payment',this)"><span class="icon">💳</span> LC Due & Payment</div>
+    <div class="nav-item" onclick="showPage('lcbc_bc',this)"><span class="icon">🔷</span> BC Register</div>
+    <div class="nav-item" onclick="showPage('lcbc_status',this)"><span class="icon">✅</span> Payment Status</div>
+    <div class="nav-item" onclick="showPage('lcbc_log',this)"><span class="icon">📝</span> LC/BC Log</div>
+  </div>
+  <hr class="sidebar-divider">
+  <div>
+    <div class="sidebar-label">Purchase FMS</div>
+    <div class="nav-item" onclick="showPage('po_dashboard',this)"><span class="icon">📊</span> PO Dashboard</div>
+    <div class="nav-item" onclick="showPage('po_list',this)"><span class="icon">📋</span> All PO Records</div>
+    <div class="nav-item" onclick="showPage('po_timeline',this)"><span class="icon">📅</span> Stage Timeline</div>
+    <div class="nav-item" onclick="showPage('po_log',this)"><span class="icon">📝</span> PO Activity Log</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="sync-bar" id="syncBar" style="display:none">
+    <div class="sync-dot"></div>
+    <span style="color:var(--accent);font-weight:600;white-space:nowrap">Sheets Connected</span>
+    <input class="sync-url-input" id="sheetUrlDisplay" readonly>
+    <button class="btn btn-outline btn-sm" onclick="syncAll()">Sync All Now</button>
+    <button class="btn btn-sm" style="background:var(--border);color:var(--muted)" onclick="openSyncModal()">⚙</button>
+  </div>
+
+  <!-- ═══ GLOBAL DASHBOARD ═══ -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header"><div class="page-title">FMS Portal — Dashboard</div><div class="page-subtitle">Unified overview across Import FMS, LC/BC Register & Purchase FMS</div></div>
+    <div class="stats-row" id="globalStats"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:0.5rem">
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;margin-bottom:0.7rem;">📦 Recent Import Shipments</div>
+        <div id="dashShipments"></div>
+      </div>
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;margin-bottom:0.7rem;">🛒 Recent Purchase Orders</div>
+        <div id="dashPOs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ACTIVITY LOG (global) ═══ -->
+  <div class="page" id="page-activitylog">
+    <div class="page-header"><div class="page-title">Activity Log</div><div class="page-subtitle">All actions across Import FMS</div></div>
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <input class="search-input" placeholder="🔍 Search..." oninput="renderActivityLog()">
+        <div style="display:flex;gap:0.5rem">
+          <select id="logFilterType" onchange="renderActivityLog()" style="font-size:0.76rem;padding:0.32rem 0.65rem;border-radius:8px;background:var(--surface);border:1.5px solid var(--border);color:var(--text)">
+            <option value="">All</option><option value="create">Created</option><option value="edit">Edited</option><option value="delete">Deleted</option>
+          </select>
+          <button class="btn btn-sm" style="background:var(--border);color:var(--muted)" onclick="clearLogStore('fms_activity_log','activityLogBody',activityLog)">Clear</button>
+        </div>
+      </div>
+      <div id="activityLogBody"></div>
+    </div>
+  </div>
+
+  <!-- ═══ IMPORT FMS PAGES ═══ -->
+  <div class="page" id="page-shipments">
+    <div class="page-header"><div class="page-title">All Shipments</div><div class="page-subtitle">Complete import shipment registry</div></div>
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <input class="search-input" placeholder="🔍 Search..." oninput="filterTable(this,'shipTable')">
+        <button class="btn btn-primary btn-sm" onclick="exportCSV()">↓ CSV</button>
+      </div>
+      <div style="overflow-x:auto"><table id="shipTable">
+        <thead><tr><th>PI Number</th><th>Company</th><th>Payment Mode</th><th>BOE</th><th>Actions</th></tr></thead>
+        <tbody id="shipTableBody"></tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="page" id="page-pi"><div class="page-header"><div class="page-title">PI Details</div></div><div class="table-wrap"><div class="table-toolbar"><input class="search-input" placeholder="🔍 Search..." oninput="filterTable(this,'piTable')"></div><div style="overflow-x:auto"><table id="piTable"><thead><tr><th>REF #</th><th>PI Number</th><th>PI Amount</th><th>Currency</th><th>Actions</th></tr></thead><tbody id="piTableBody"></tbody></table></div></div></div>
+  <div class="page" id="page-lc"><div class="page-header"><div class="page-title">Open LC</div></div><div class="table-wrap"><div class="table-toolbar"><input class="search-input" placeholder="🔍 Search..." oninput="filterTable(this,'lcTable')"></div><div style="overflow-x:auto"><table id="lcTable"><thead><tr><th>REF #</th><th>LC Number</th><th>LC Amount</th><th>Expiry</th><th>Type</th><th>Actions</th></tr></thead><tbody id="lcTableBody"></tbody></table></div></div></div>
+  <div class="page" id="page-transport"><div class="page-header"><div class="page-title">Transport Mode</div></div><div class="table-wrap"><div class="table-toolbar"><input class="search-input" placeholder="🔍 Search..." oninput="filterTable(this,'transportTable')"></div>  <div style="overflow-x:auto"><table id="transportTable"><thead><tr><th>REF #</th><th>PI No.</th><th>Mode</th><th>Origin</th><th>Destination</th><th>ETA</th><th>Expected Delivery</th></tr></thead><tbody id="transportTableBody"></tbody></table></div></div></div>
+  <div class="page" id="page-documents"><div class="page-header"><div class="page-title">Documents Received</div></div><div class="table-wrap"><div class="table-toolbar"><input class="search-input" placeholder="🔍 Search..." oninput="filterTable(this,'docTable')"></div><div style="overflow-x:auto"><table id="docTable">      <thead><tr><th>REF #</th><th>Invoice No.</th><th>Amount</th><th>Doc Submitted to CHA</th><th>Copy</th><th>PDF</th><th>Actions</th></tr></thead><tbody id="docTableBody"></tbody></table></div></div></div>
+  <div class="page" id="page-checklist"><div class="page-header"><div class="page-title">Checklist Approval</div></div><div class="table-wrap"><div class="table-toolbar"><input class="search-input" placeholder="🔍 Search..." oninput="filterTable(this,'checkTable')"></div><div style="overflow-x:auto"><table id="checkTable"><thead><tr><th>REF #</th><th>PI No.</th><th>Status</th><th>Toggle</th></tr></thead><tbody id="checkTableBody"></tbody></table></div></div></div>
+  <div class="page" id="page-boe"><div class="page-header"><div class="page-title">Bill of Entry</div></div><div class="table-wrap"><div class="table-toolbar"><input class="search-input" placeholder="🔍 Search..." oninput="filterTable(this,'boeTable')"></div><div style="overflow-x:auto"><table id="boeTable"><thead><tr><th>REF #</th><th>PI No.</th><th>BOE Status</th><th>Toggle</th></tr></thead><tbody id="boeTableBody"></tbody></table></div></div></div>
+  <div class="page" id="page-liner"><div class="page-header"><div class="page-title">Liner Charges</div></div><div class="table-wrap"><div class="table-toolbar"><input class="search-input" placeholder="🔍 Search..." oninput="filterTable(this,'linerTable')"></div><div style="overflow-x:auto"><table id="linerTable"><thead><tr><th>REF #</th><th>Date</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="linerTableBody"></tbody></table></div></div></div>
+  <div class="page" id="page-duty"><div class="page-header"><div class="page-title">Duty Payment</div></div><div class="table-wrap"><div class="table-toolbar"><input class="search-input" placeholder="🔍 Search..." oninput="filterTable(this,'dutyTable')"></div><div style="overflow-x:auto"><table id="dutyTable"><thead><tr><th>REF #</th><th>With Interest</th><th>Without Interest</th><th>Total</th><th>Actions</th></tr></thead><tbody id="dutyTableBody"></tbody></table></div></div></div>
+  <div class="page" id="page-waybill"><div class="page-header"><div class="page-title">Way Bill</div></div><div class="table-wrap"><div class="table-toolbar"><input class="search-input" placeholder="🔍 Search..." oninput="filterTable(this,'wbTable')"></div><div style="overflow-x:auto"><table id="wbTable"><thead><tr><th>REF #</th><th>Date</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="wbTableBody"></tbody></table></div></div></div>
+  <div class="page" id="page-delivery"><div class="page-header"><div class="page-title">Delivery Status</div></div><div class="table-wrap"><div class="table-toolbar"><input class="search-input" placeholder="🔍 Search..." oninput="filterTable(this,'delTable')"></div><div style="overflow-x:auto"><table id="delTable"><thead><tr><th>REF #</th><th>PI No.</th><th>Delivered</th><th>Received Date</th><th>Toggle</th></tr></thead><tbody id="delTableBody"></tbody></table></div></div></div>
+  <div class="page" id="page-quality"><div class="page-header"><div class="page-title">Quality & Quantity Check</div></div><div class="table-wrap"><div class="table-toolbar"><input class="search-input" placeholder="🔍 Search..." oninput="filterTable(this,'qcTable')"></div><div style="overflow-x:auto"><table id="qcTable"><thead><tr><th>REF #</th><th>QC Status</th><th>Remark</th><th>Toggle</th></tr></thead><tbody id="qcTableBody"></tbody></table></div></div></div>
+
+  <!-- ═══ LC/BC PAGES ═══ -->
+  <div class="page" id="page-lcbc_dashboard"><div class="page-header"><div class="page-title">LC/BC Dashboard</div><div class="page-subtitle">Overview of all LC & BC records</div></div><div class="stats-row" id="lcbcStats"></div><div class="card-grid" id="lcbcCards"></div></div>
+  <div class="page" id="page-lcbc_lc"><div class="page-header"><div class="page-title">LC Register</div></div><div class="table-wrap"><div class="table-toolbar"><input class="search-input" placeholder="🔍 Search..." oninput="filterTable(this,'lcbcLcTable')"><div style="display:flex;gap:0.5rem"><button class="btn btn-sm" style="background:#22c992;color:#fff" onclick="exportLCRegisterCSV()">↓ CSV</button><button class="btn btn-primary btn-sm" onclick="openLCBCModal()">+ New Record</button></div></div><div style="overflow-x:auto"><table id="lcbcLcTable"><thead><tr><th>Company</th><th>Payment Mode</th><th>Reference / Remarks</th><th>Amount</th><th>Date</th><th>Paid Status</th><th>Actions</th></tr></thead><tbody id="lcbcLcBody"></tbody></table></div></div></div>
+  <div class="page" id="page-lcbc_invoice"><div class="page-header"><div class="page-title">Company Invoice</div></div><div class="table-wrap"><div class="table-toolbar"><input class="search-input" placeholder="🔍 Search..." oninput="filterTable(this,'lcbcInvTable')"><button class="btn btn-primary btn-sm" onclick="openLCBCModal()">+ New Record</button></div><div style="overflow-x:auto"><table id="lcbcInvTable"><thead><tr><th>REF #</th><th>Invoice No.</th><th>Amount</th><th>Tenure</th><th>Actions</th></tr></thead><tbody id="lcbcInvBody"></tbody></table></div></div></div>
+  <div class="page" id="page-lcbc_payment"><div class="page-header"><div class="page-title">LC Due & Payment</div></div><div class="table-wrap"><div class="table-toolbar"><input class="search-input" placeholder="🔍 Search..." oninput="filterTable(this,'lcbcPayTable')"></div><div style="overflow-x:auto"><table id="lcbcPayTable"><thead><tr><th>REF #</th><th>LC Number</th><th>Company</th><th>Due Date</th><th>Amount</th><th>Payment Method</th><th>Actions</th></tr></thead><tbody id="lcbcPayBody"></tbody></table></div></div></div>
+  <div class="page" id="page-lcbc_bc"><div class="page-header"><div class="page-title">BC Register</div><div class="page-subtitle">BC payment records — sorted by pending due dates</div></div><div class="table-wrap"><div class="table-toolbar"><input class="search-input" placeholder="🔍 Search..." oninput="filterTable(this,'lcbcBcTable')"><div style="display:flex;gap:0.5rem"><select id="bcStatusFilter" onchange="renderLCBCBcTable()" style="font-size:0.76rem;padding:0.32rem 0.65rem;border-radius:8px;background:var(--surface);border:1.5px solid var(--border);color:var(--text)"><option value="">All</option><option value="pending">Pending</option><option value="paid">Paid</option></select><button class="btn btn-sm" style="background:#22c992;color:#fff" onclick="exportLCBCCSV()">↓ CSV</button></div></div><div style="overflow-x:auto"><table id="lcbcBcTable"><thead><tr><th>REF #</th><th>LC Number</th><th>BC Number</th><th>BC Amount</th><th>BC Due Date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="lcbcBcBody"></tbody></table></div></div></div>
+  <div class="page" id="page-lcbc_status"><div class="page-header"><div class="page-title">Payment Status</div></div><div class="table-wrap"><div class="table-toolbar"><input class="search-input" placeholder="🔍 Search..." oninput="filterTable(this,'lcbcStatusTable')"></div><div style="overflow-x:auto"><table id="lcbcStatusTable"><thead><tr><th>REF #</th><th>LC Number</th><th>Method</th><th>Status</th><th>Toggle</th></tr></thead><tbody id="lcbcStatusBody"></tbody></table></div></div></div>
+  <div class="page" id="page-lcbc_log"><div class="page-header"><div class="page-title">LC/BC Activity Log</div></div><div class="table-wrap"><div class="table-toolbar"><input class="search-input" placeholder="🔍 Search..." oninput="renderLCBCLog()"><div style="display:flex;gap:0.5rem"><select id="lcbcLogFilter" onchange="renderLCBCLog()" style="font-size:0.76rem;padding:0.32rem 0.65rem;border-radius:8px;background:var(--surface);border:1.5px solid var(--border);color:var(--text)"><option value="">All</option><option value="create">Created</option><option value="edit">Edited</option><option value="delete">Deleted</option></select><button class="btn btn-sm" style="background:var(--border);color:var(--muted)" onclick="clearLogStore('lcbc_activity_log','lcbcLogBody',lcbcLog)">Clear</button></div></div><div id="lcbcLogBody"></div></div></div>
+
+  <!-- ═══ PURCHASE FMS PAGES ═══ -->
+
+  <!-- PO DASHBOARD -->
+  <div class="page" id="page-po_dashboard">
+    <div class="page-header"><div class="page-title">Purchase FMS — Dashboard</div><div class="page-subtitle">PO tracking: Generate → Issue → Follow Up → Receive → QC → Return → Store → Accounts</div></div>
+    <div class="stats-row" id="poStats"></div>
+    <div style="margin-bottom:0.8rem;font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;">Recent Purchase Orders</div>
+    <div class="card-grid" id="poDashCards"></div>
+  </div>
+
+  <!-- ALL PO RECORDS -->
+  <div class="page" id="page-po_list">
+    <div class="page-header"><div class="page-title">All PO Records</div><div class="page-subtitle">Complete purchase order list with stage completion</div></div>
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <input class="search-input" placeholder="🔍 Search PO..." oninput="filterTable(this,'poListTable')">
+        <div style="display:flex;gap:0.5rem">
+          <select id="poStatusFilter" onchange="renderPOList()" style="font-size:0.76rem;padding:0.32rem 0.65rem;border-radius:8px;background:var(--surface);border:1.5px solid var(--border);color:var(--text)">
+            <option value="">All Status</option><option value="On Time">On Time</option><option value="Delayed">Has Delays</option><option value="Complete">Complete</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openPOModal()">+ New PO</button>
+          <button class="btn btn-sm" style="background:#22c992;color:#fff" onclick="exportPOCSV()">↓ CSV</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto"><table id="poListTable">
+        <thead><tr><th>PO Number</th><th>Vendor</th><th>Qty</th><th>Location</th><th>PO Date</th><th>Lead Time</th><th>Stage</th><th>Delayed?</th><th>Progress</th><th>Actions</th></tr></thead>
+        <tbody id="poListBody"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- STAGE TIMELINE -->
+  <div class="page" id="page-po_timeline">
+    <div class="page-header"><div class="page-title">Stage Timeline View</div><div class="page-subtitle">Planned vs Actual dates for each stage across all POs</div></div>
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <input class="search-input" placeholder="🔍 Filter by PO or Vendor..." oninput="filterTimeline(this)">
+        <select id="tlStageFilter" onchange="renderTimeline()" style="font-size:0.76rem;padding:0.32rem 0.65rem;border-radius:8px;background:var(--surface);border:1.5px solid var(--border);color:var(--text)">
+          <option value="">All Stages</option>
+          <option value="0">1. Generate PO</option><option value="1">2. Issue PO</option><option value="2">3. Follow Up</option>
+          <option value="3">4. Receive Material</option><option value="4">5. QC Check</option>
+          <option value="5">6. Return Material</option><option value="6">7. Store Material</option><option value="7">8. Accounts</option>
+        </select>
+      </div>
+      <div id="timelineWrap" style="overflow-x:auto"></div>
+    </div>
+  </div>
+
+  <!-- PO ACTIVITY LOG -->
+  <div class="page" id="page-po_log">
+    <div class="page-header"><div class="page-title">PO Activity Log</div><div class="page-subtitle">All create, edit & delete actions on Purchase Orders</div></div>
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <input class="search-input" placeholder="🔍 Search..." oninput="renderPOLog()">
+        <button class="btn btn-sm" style="background:var(--border);color:var(--muted)" onclick="clearLogStore('po_activity_log','poLogBody',poLog)">Clear</button>
+      </div>
+      <div id="poLogBody"></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- ═══ IMPORT FMS MODAL ═══ -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal" style="max-width:780px">
+    <div class="modal-header"><div class="modal-title" id="modalTitle">New Shipment</div><button class="modal-close" onclick="closeModal('addModal')">✕</button></div>
+    <div class="modal-body"><div class="form-grid">
+      <div class="section-title">1. Proforma Invoice (PI)</div>
+      <div class="form-group"><label>Company *</label><select id="f_company"><option value="">Select</option><option>NPSM</option><option>PWS</option></select></div>
+      <div class="form-group"><label>PI Number *</label><input id="f_pi_number" type="text"></div>
+      <div class="form-group"><label>PI Amount *</label><input id="f_pi_amount" type="number" placeholder="0.00"></div>
+      <div class="form-group"><label>Currency</label><select id="f_currency"><option>USD</option><option>EUR</option><option>GBP</option><option>INR</option><option>AED</option><option>CNY</option></select></div>
+      <div class="form-group"><label>Commercial Invoice (CE) Number</label><input id="f_ce_number" type="text"></div>
+      <div class="form-group"><label>Supplier</label><input id="f_supplier" type="text"></div>
+
+      <div class="section-title">2. Payment Mode</div>
+      <div class="form-group"><label>Payment Method *</label><select id="f_payment_mode" onchange="togglePaymentMode(this)"><option value="">Select</option><option value="LC">LC (Letter of Credit)</option><option value="Direct">Direct Payment</option></select></div>
+      <div class="form-group"></div>
+
+      <!-- Direct Payment fields — shown only when Direct is selected -->
+      <div id="directPaymentFields" style="display:none;grid-column:1/-1;">
+        <div class="form-grid" style="gap:0.9rem;">
+          <div class="form-group"><label>Payment Date</label><input id="f_direct_payment_date" type="date"></div>
+          <div class="form-group"><label>Payment Amount</label><input id="f_direct_payment_amount" type="number" placeholder="0.00"></div>
+          <div class="form-group full"><label>Payment Remarks</label><input id="f_direct_payment_remark" type="text" placeholder="Bank name, reference, notes..."></div>
+        </div>
+      </div>
+
+      <!-- LC section — shown only when LC is selected -->
+      <div id="lcPaymentFields" style="display:none;grid-column:1/-1;">
+        <div class="form-grid" style="gap:0.9rem;">
+          <div class="section-title" style="grid-column:1/-1">3. Open LC — Timeline: 30 days</div>
+          <div class="form-group"><label>LC Start Date</label><input id="f_lc_start_date" type="date" oninput="calcStageDeadlines()"></div>
+          <div class="form-group"><label>LC Number</label><input id="f_lc_number" type="text"></div>
+          <div class="form-group"><label>LC Amount</label><input id="f_lc_amount" type="number" placeholder="0.00"></div>
+          <div class="form-group"><label>LC Expiry</label><input id="f_lc_expiry" type="date"></div>
+          <div class="form-group"><label>LC Type</label><select id="f_lc_type"><option value="">Select</option><option>Sight</option><option>Usance</option></select></div>
+          <div class="form-group"></div>
+
+          <div class="section-title" style="grid-column:1/-1">4. LC Amended</div>
+          <div class="form-group"><label>LC Amended?</label><select id="f_lc_amended" onchange="toggleLCAmended(this)"><option value="No">No</option><option value="Yes">Yes</option></select></div>
+          <div class="form-group"></div>
+          <div id="lcAmendedFields" style="display:none;grid-column:1/-1;">
+            <div class="form-grid" style="gap:0.9rem;">
+              <div class="form-group"><label>Amended LC Amount</label><input id="f_lc_amended_amount" type="number" placeholder="0.00"></div>
+              <div class="form-group"><label>Amended LC Expiry Date</label><input id="f_lc_amended_expiry" type="date"></div>
+              <div class="form-group full"><label>Amendment Remarks</label><input id="f_lc_amended_remark" type="text" placeholder="Reason / details of amendment..."></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title" id="sectionTransport">5. Transport</div>
+      <div class="form-group"><label>Mode</label><select id="f_transport"><option value="">Select</option><option>Air</option><option>Sea</option></select></div>
+      <div class="form-group"><label>Origin</label><input id="f_origin" type="text"></div>
+      <div class="form-group"><label>Destination</label><input id="f_destination" type="text"></div>
+      <div class="form-group"><label>ETA</label><input id="f_eta" type="date"></div>
+      <div class="form-group"><label>Expected Delivery Date</label><input id="f_expected_delivery" type="date"></div>
+      <div class="section-title">5. Documents Received — Timeline: 2 days</div>
+      <div class="form-group"><label>Invoice Number</label><input id="f_inv_number" type="text"></div>
+      <div class="form-group"><label>Invoice Amount</label><input id="f_inv_amount" type="number" placeholder="0.00"></div>
+      <div class="form-group"><label>Document Submitted to CHA</label><select id="f_doc_type"><option value="">Select</option><option value="Yes">Yes</option><option value="No">No</option></select></div>
+      <div class="form-group"><label>Copy Type</label><select id="f_copy_type"><option value="">Select</option><option>Hard Copy</option><option>Soft Copy</option></select></div>
+      <div class="form-group full"><label>Upload PDF</label><input id="f_doc_pdf" type="file" accept="application/pdf" style="padding:0.38rem 0.6rem;cursor:pointer" onchange="handlePDFUpload(this)"><div id="f_doc_pdf_preview" style="display:none;margin-top:0.5rem;background:var(--surface2);border:1.5px solid var(--border);border-radius:9px;padding:0.55rem 0.9rem;align-items:center;gap:0.6rem;font-size:0.78rem"><span>📄</span><span id="f_doc_pdf_name" style="color:var(--accent2);font-family:'DM Mono',monospace;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button type="button" onclick="clearPDF()" style="background:none;border:none;color:var(--muted);cursor:pointer">✕</button></div></div>
+      <div id="stage_docs_bar" class="form-group full" style="margin-top:0.3rem">
+        <div id="stage_docs_deadline" class="stage-deadline"></div>
+        <div class="stage-done-bar">
+          <button class="mark-done-btn" id="stage_docs_btn" onclick="markStageDone('docs')">✓ Mark Done</button>
+          <span id="stage_docs_status" style="font-size:0.73rem;color:var(--muted)"></span>
+        </div>
+        <div class="delay-reason-box" id="stage_docs_reason"><label>Reason for delay *</label><textarea id="stage_docs_reason_txt" style="margin-top:0.3rem;min-height:50px;width:100%" placeholder="Enter reason for delay..."></textarea></div>
+      </div>
+      <div class="section-title">6. Checklist Approval — Timeline: 3 days</div>
+      <div class="form-group"><label>Approval</label><select id="f_checklist"><option value="No">No</option><option value="Yes">Yes</option></select></div>
+      <div id="stage_checklist_bar" class="form-group" style="margin-top:0.3rem">
+        <div id="stage_checklist_deadline" class="stage-deadline"></div>
+        <div class="stage-done-bar">
+          <button class="mark-done-btn" id="stage_checklist_btn" onclick="markStageDone('checklist')">✓ Mark Done</button>
+          <span id="stage_checklist_status" style="font-size:0.73rem;color:var(--muted)"></span>
+        </div>
+        <div class="delay-reason-box" id="stage_checklist_reason"><label>Reason for delay *</label><textarea id="stage_checklist_reason_txt" style="margin-top:0.3rem;min-height:50px;width:100%" placeholder="Enter reason for delay..."></textarea></div>
+      </div>
+      <div class="section-title">7. Bill of Entry — Timeline: 10 days</div>
+      <div class="form-group"><label>BOE Status</label><select id="f_boe"><option value="Pending">Pending</option><option value="Done">Done</option></select></div>
+      <div class="form-group"></div>
+      <div id="stage_boe_bar" class="form-group full" style="margin-top:0.3rem">
+        <div id="stage_boe_deadline" class="stage-deadline"></div>
+        <div class="stage-done-bar">
+          <button class="mark-done-btn" id="stage_boe_btn" onclick="markStageDone('boe')">✓ Mark Done</button>
+          <span id="stage_boe_status" style="font-size:0.73rem;color:var(--muted)"></span>
+        </div>
+        <div class="delay-reason-box" id="stage_boe_reason"><label>Reason for delay *</label><textarea id="stage_boe_reason_txt" style="margin-top:0.3rem;min-height:50px;width:100%" placeholder="Enter reason for delay..."></textarea></div>
+      </div>
+      <div class="section-title">8. Liner Charges & Duty Payment — Timeline: 4 days combined</div>
+      <div class="form-group"><label>Liner Date</label><input id="f_liner_date" type="date"></div>
+      <div class="form-group"><label>Liner Amount</label><input id="f_liner_amount" type="number" placeholder="0.00"></div>
+      <div class="section-title">9. Duty Payment</div>
+      <div class="form-group"><label>With Interest</label><input id="f_duty_with" type="number" placeholder="0.00"></div>
+      <div class="form-group"><label>Without Interest</label><input id="f_duty_without" type="number" placeholder="0.00"></div>
+      <div id="stage_linduty_bar" class="form-group full" style="margin-top:0.3rem">
+        <div id="stage_linduty_deadline" class="stage-deadline"></div>
+        <div class="stage-done-bar">
+          <button class="mark-done-btn" id="stage_linduty_btn" onclick="markStageDone('linduty')">✓ Mark Done (Liner + Duty)</button>
+          <span id="stage_linduty_status" style="font-size:0.73rem;color:var(--muted)"></span>
+        </div>
+        <div class="delay-reason-box" id="stage_linduty_reason"><label>Reason for delay *</label><textarea id="stage_linduty_reason_txt" style="margin-top:0.3rem;min-height:50px;width:100%" placeholder="Enter reason for delay..."></textarea></div>
+      </div>
+      <div class="section-title">10. Way Bill</div>
+      <div class="form-group"><label>Way Bill Date</label><input id="f_wb_date" type="date"></div>
+      <div class="form-group"><label>Way Bill Amount</label><input id="f_wb_amount" type="number" placeholder="0.00"></div>
+      <div class="section-title">11. Delivery</div>
+      <div class="form-group"><label>Delivered</label><select id="f_delivery"><option value="No">No</option><option value="Yes">Yes</option></select></div>
+      <div class="form-group"><label>Delivery / Received Date</label><input id="f_received_date" type="date"></div>
+      <div class="section-title">12. Quality Check</div>
+      <div class="form-group"><label>QC Status</label><select id="f_qc" onchange="toggleQCRemark(this)"><option value="All Proper">All Proper</option><option value="Issue">Issue</option></select></div><div class="form-group"></div>
+      <div class="form-group full" id="qcRemarkGroup" style="display:none"><label>Remark</label><textarea id="f_qc_remark"></textarea></div>
+    </div></div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('addModal')">Cancel</button><button class="btn btn-primary" onclick="saveShipment()">Save Shipment</button></div>
+  </div>
+</div>
+
+<!-- ═══ LC/BC MODAL ═══ -->
+<div class="modal-overlay" id="lcbcModal">
+  <div class="modal" style="max-width:760px">
+    <div class="modal-header"><div class="modal-title" id="lcbcModalTitle">New LC/BC Record</div><button class="modal-close" onclick="closeModal('lcbcModal')">✕</button></div>
+    <div class="modal-body"><div class="form-grid">
+
+      <!-- STEP 1: always visible -->
+      <div class="section-title">1. Company & Payment Method</div>
+      <div class="form-group"><label>Company *</label><select id="lc_company"><option value="">Select</option><option>NPSM</option><option>PWS</option></select></div>
+      <div class="form-group"><label>Payment Method *</label><select id="lc_reg_payment_mode" onchange="toggleLCBCMode(this)"><option value="">Select</option><option value="LC">LC (Letter of Credit)</option><option value="Direct">Direct Payment</option></select></div>
+
+      <!-- STEP 2A: LC Details — shown only when LC selected -->
+      <div id="lcbc_lcFields" style="display:none;grid-column:1/-1;">
+        <div class="form-grid" style="gap:0.9rem;">
+          <div class="section-title" style="grid-column:1/-1">2. LC Details</div>
+          <div class="form-group"><label>LC Open Date</label><input id="lc_open_date" type="date"></div>
+          <div class="form-group"><label>LC Number *</label><input id="lc_num" type="text" placeholder="LC-2024-001"></div>
+          <div class="form-group"><label>LC Amount *</label><input id="lc_amt" type="number" placeholder="0.00"></div>
+          <div class="form-group"><label>Currency</label><select id="lc_currency"><option value="USD">USD</option><option value="INR">INR</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="AED">AED</option><option value="CNY">CNY</option></select></div>
+          <div class="form-group"><label>LC Expiry Date</label><input id="lc_expiry" type="date"></div>
+          <div class="form-group"><label>LC Type</label><select id="lc_type"><option value="">Select</option><option>Sight</option><option>Usance</option></select></div>
+          <div class="form-group"><label>Seller</label><input id="lc_seller" type="text"></div>
+          <div class="form-group"><label>Buyer</label><input id="lc_buyer" type="text"></div>
+        </div>
+      </div>
+
+      <!-- STEP 2B: Direct Payment Details — shown only when Direct selected -->
+      <div id="lcbc_directFields" style="display:none;grid-column:1/-1;">
+        <div class="form-grid" style="gap:0.9rem;">
+          <div class="section-title" style="grid-column:1/-1">2. Direct Payment Details</div>
+          <div class="form-group"><label>Payment Date</label><input id="lc_direct_date" type="date"></div>
+          <div class="form-group"><label>Payment Amount</label><input id="lc_direct_amount" type="number" placeholder="0.00"></div>
+          <div class="form-group"><label>Currency</label><select id="lc_direct_currency"><option value="USD">USD</option><option value="INR">INR</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="AED">AED</option><option value="CNY">CNY</option></select></div>
+          <div class="form-group"></div>
+          <div class="form-group"><label>Buyer</label><input id="lc_direct_buyer" type="text"></div>
+          <div class="form-group"><label>Seller</label><input id="lc_direct_seller" type="text"></div>
+        </div>
+      </div>
+
+      <!-- STEP 3: Company Invoice — always visible after payment method chosen -->
+      <div id="lcbc_invoiceSection" style="display:none;grid-column:1/-1;">
+        <div class="form-grid" style="gap:0.9rem;">
+          <div class="section-title" style="grid-column:1/-1">3. Company Invoice</div>
+          <div class="form-group"><label>Invoice Number</label><input id="inv_num" type="text"></div>
+          <div class="form-group"><label>Invoice Amount</label><input id="inv_amt" type="number" placeholder="0.00"></div>
+          <div class="form-group full"><label>Tenure</label><input id="inv_tenure" type="text" placeholder="e.g. 90 days"></div>
+        </div>
+      </div>
+
+      <!-- STEP 4: Due & Payment — adapts based on LC or Direct -->
+      <div id="lcbc_dueSection" style="display:none;grid-column:1/-1;">
+        <div class="form-grid" style="gap:0.9rem;">
+          <div class="section-title" style="grid-column:1/-1" id="lcbc_dueSectionTitle">4. LC Due & Payment via</div>
+
+          <!-- LC due fields -->
+          <div class="form-group" id="lcbc_dueDateWrap"><label id="lcbc_dueDateLabel">LC Due Date</label><input id="lc_due_date" type="date"></div>
+          <div class="form-group" id="lcbc_dueAmtWrap"><label id="lcbc_dueAmtLabel">LC Payment Amount</label><input id="lc_pay_amount" type="number" placeholder="0.00"></div>
+
+          <div class="form-group"><label>Payment via *</label><select id="lc_payment_method" onchange="toggleBCSection(this)"><option value="">Select</option><option value="Bank">Bank</option><option value="BC">BC</option></select></div>
+          <div class="form-group full" id="bcSection" style="display:none">
+            <div class="bc-section">
+              <div class="bc-section-title">🔷 BC Details</div>
+              <div class="form-grid" style="gap:0.8rem">
+                <div class="form-group"><label>BC Number</label><input id="bc_num" type="text"></div>
+                <div class="form-group"><label>BC Amount</label><input id="bc_amt" type="number" placeholder="0.00"></div>
+                <div class="form-group"><label>BC Due Date</label><input id="bc_due_date" type="date"></div>
+                <div class="form-group"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 5: Payment Status — always visible after mode chosen -->
+      <div id="lcbc_statusSection" style="display:none;grid-column:1/-1;">
+        <div class="form-grid" style="gap:0.9rem;">
+          <div class="section-title" style="grid-column:1/-1">5. Payment Status & Reminder</div>
+          <div class="form-group"><label>Paid?</label><select id="pay_status"><option value="No">No</option><option value="Yes">Yes</option></select></div>
+          <div class="form-group"><label>Remind Days Before Due</label><select id="lc_remind_days"><option value="1">1 day before</option><option value="2">2 days before</option><option value="3" selected>3 days before</option><option value="5">5 days before</option><option value="7">7 days before</option></select></div>
+          <div class="form-group full"><label>📧 Reminder Email Recipient *</label><input id="lc_remind_email" type="email" placeholder="e.g. accounts@company.com" style="width:100%"><div style="font-size:0.68rem;color:var(--muted);margin-top:0.3rem;font-family:'DM Mono',monospace">This person will receive the 11 AM daily reminder email when payment is due</div></div>
+        </div>
+      </div>
+
+    </div></div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('lcbcModal')">Cancel</button><button class="btn btn-primary" onclick="saveLCBC()">Save Record</button></div>
+  </div>
+</div>
+
+<!-- ═══ PURCHASE ORDER MODAL ═══ -->
+<div class="modal-overlay" id="poModal">
+  <div class="modal" style="max-width:900px">
+    <div class="modal-header"><div class="modal-title" id="poModalTitle">New Purchase Order</div><button class="modal-close" onclick="closeModal('poModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid" style="margin-bottom:1.2rem">
+        <div class="section-title">PO Basic Info</div>
+        <div class="form-group"><label>Timestamp</label><input id="po_timestamp" type="datetime-local" readonly style="background:#eef0fa;color:var(--muted)"></div>
+        <div class="form-group"><label>PO Number *</label><input id="po_number" type="text" placeholder="PO-2024-001"></div>
+        <div class="form-group"><label>Vendor Name *</label><input id="po_vendor" type="text" placeholder="Vendor Co. Ltd"></div>
+        <div class="form-group"><label>Total Qty</label><input id="po_qty" type="number" placeholder="0"></div>
+        <div class="form-group"><label>Location</label><input id="po_location" type="text" placeholder="Warehouse / Site"></div>
+        <div class="form-group"><label>Lead Time (days) *</label><input id="po_lead_time" type="number" placeholder="e.g. 30" oninput="autoCalcPlanned()"></div>
+        <div class="form-group"><label>PO Generate Date *</label><input id="po_gen_planned" type="date" oninput="autoCalcPlanned()"></div>
+        <div class="form-group"></div>
+      </div>
+
+      <!-- STAGES -->
+      <div id="stagesContainer"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('poModal')">Cancel</button>
+      <button class="btn btn-warn btn-sm" onclick="autoCalcPlanned()" style="margin-right:auto">⟳ Recalculate Planned Dates</button>
+      <button class="btn btn-primary" onclick="savePO()">Save PO</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SYNC MODAL ═══ -->
+<div class="modal-overlay" id="syncModal">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-header"><div class="modal-title">⇅ Connect Google Sheets</div><button class="modal-close" onclick="closeModal('syncModal')">✕</button></div>
+    <div class="modal-body">
+      <div style="display:flex;gap:0.5rem;margin-bottom:1.1rem">
+        <button id="stab1" onclick="switchSheetTab(1)" style="flex:1;padding:0.52rem;border-radius:9px;border:1.5px solid var(--accent2);background:var(--accent2);color:#fff;font-weight:700;font-size:0.8rem;cursor:pointer">📦 Import FMS</button>
+        <button id="stab2" onclick="switchSheetTab(2)" style="flex:1;padding:0.52rem;border-radius:9px;border:1.5px solid var(--border);background:var(--surface2);color:var(--muted);font-weight:600;font-size:0.8rem;cursor:pointer">🏦 LC/BC</button>
+        <button id="stab3" onclick="switchSheetTab(3)" style="flex:1;padding:0.52rem;border-radius:9px;border:1.5px solid var(--border);background:var(--surface2);color:var(--muted);font-weight:600;font-size:0.8rem;cursor:pointer">🛒 Purchase FMS</button>
+      </div>
+
+      <div style="background:#f5f7ff;border:1px solid var(--border);border-radius:8px;padding:0.75rem;font-family:'DM Mono',monospace;font-size:0.67rem;color:#4353e8;overflow:auto;max-height:100px;white-space:pre;margin-bottom:1rem">function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var data = JSON.parse(e.postData.contents);
+  var sheet = ss.getSheetByName(data.sheet) || ss.insertSheet(data.sheet);
+  sheet.clearContents();
+  data.rows.forEach(function(row) { sheet.appendRow(row); });
+  return ContentService.createTextOutput("OK");
+}</div>
+
+      <div id="sheetTab1">
+        <div class="form-grid" style="grid-template-columns:1fr"><div class="form-group"><label>Import FMS — Web App URL</label><input id="sheet_url" type="url" placeholder="https://script.google.com/macros/s/..."></div><div class="form-group"><label>Tab Name</label><input id="sheet_name" type="text" value="ImportFMS"></div></div>
+        <div style="display:flex;gap:0.5rem;margin-top:0.8rem;align-items:center"><button class="btn btn-success btn-sm" onclick="connectSheet('fms')">Connect</button><button class="btn btn-sm" style="background:var(--border);color:var(--muted)" onclick="disconnectSheet('fms')">Disconnect</button><span id="fmsSheetStatus" style="font-size:0.72rem;font-family:'DM Mono',monospace;color:var(--muted)"></span></div>
+      </div>
+      <div id="sheetTab2" style="display:none">
+        <div class="form-grid" style="grid-template-columns:1fr"><div class="form-group"><label>LC/BC — Web App URL (same URL, different tab)</label><input id="lcbc_sheet_url" type="url" placeholder="https://script.google.com/macros/s/..."></div><div class="form-group"><label>Tab Name</label><input id="lcbc_sheet_name" type="text" value="LCBC_Register"></div></div>
+        <div style="display:flex;gap:0.5rem;margin-top:0.8rem;align-items:center"><button class="btn btn-sm" style="background:#7c3aed;color:#fff;border-radius:9px;font-weight:700;padding:0.42rem 1rem" onclick="connectSheet('lcbc')">Connect</button><button class="btn btn-sm" style="background:var(--border);color:var(--muted)" onclick="disconnectSheet('lcbc')">Disconnect</button><span id="lcbcSheetStatus" style="font-size:0.72rem;font-family:'DM Mono',monospace;color:var(--muted)"></span></div>
+      </div>
+      <div id="sheetTab3" style="display:none">
+        <div class="form-grid" style="grid-template-columns:1fr"><div class="form-group"><label>Purchase FMS — Web App URL (same URL, different tab)</label><input id="po_sheet_url" type="url" placeholder="https://script.google.com/macros/s/..."></div><div class="form-group"><label>Tab Name</label><input id="po_sheet_name" type="text" value="PurchaseFMS"></div></div>
+        <div style="display:flex;gap:0.5rem;margin-top:0.8rem;align-items:center"><button class="btn btn-sm" style="background:#22c992;color:#fff;border-radius:9px;font-weight:700;padding:0.42rem 1rem" onclick="connectSheet('po')">Connect</button><button class="btn btn-sm" style="background:var(--border);color:var(--muted)" onclick="disconnectSheet('po')">Disconnect</button><span id="poSheetStatus" style="font-size:0.72rem;font-family:'DM Mono',monospace;color:var(--muted)"></span></div>
+      </div>
+
+      <div style="margin-top:1rem;padding:0.75rem;background:rgba(34,201,146,0.06);border:1px solid rgba(34,201,146,0.2);border-radius:10px;font-size:0.78rem;color:var(--muted);line-height:1.6">
+        💡 <strong style="color:var(--text)">One Google Sheet, 3 tabs:</strong> Use the <strong style="color:var(--text)">same Web App URL</strong> for all three, just enter different tab names: <span style="font-family:'DM Mono',monospace;color:var(--accent2)">ImportFMS</span>, <span style="font-family:'DM Mono',monospace;color:#7c3aed">LCBC_Register</span>, <span style="font-family:'DM Mono',monospace;color:#22c992">PurchaseFMS</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('syncModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ REMINDER MODAL ═══ -->
+<div class="modal-overlay" id="reminderModal">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-header" style="background:linear-gradient(135deg,#fff8e1,#fff3dc);border-bottom:1.5px solid #f59e0b22;">
+      <div class="modal-title" style="color:#c47d00;">🔔 Upcoming Payment Reminders</div>
+      <button class="modal-close" onclick="closeModal('reminderModal')">✕</button>
+    </div>
+    <div class="modal-body" id="reminderModalBody" style="padding:1rem;">
+    </div>
+    <div class="modal-footer" style="background:#fff8e1;">
+      <span style="font-size:0.72rem;color:var(--muted);font-family:'DM Mono',monospace;flex:1">Showing records due within 3 days</span>
+      <button class="btn btn-outline" onclick="closeModal('reminderModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ REMINDER SETTINGS MODAL ═══ -->
+<div class="modal-overlay" id="reminderSettingsModal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header"><div class="modal-title">⚙ Reminder Email Settings</div><button class="modal-close" onclick="closeModal('reminderSettingsModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid" style="grid-template-columns:1fr">
+        <div class="form-group">
+          <label>Recipient Email Address(es)</label>
+          <input id="reminder_email" type="text" placeholder="e.g. accounts@company.com, manager@company.com" style="width:100%">
+          <div style="font-size:0.68rem;color:var(--muted);margin-top:0.3rem;font-family:'DM Mono',monospace">Separate multiple emails with a comma</div>
+        </div>
+        <div class="form-group">
+          <label>Remind how many days before due date?</label>
+          <select id="reminder_days">
+            <option value="1">1 day before</option>
+            <option value="2">2 days before</option>
+            <option value="3" selected>3 days before</option>
+            <option value="5">5 days before</option>
+            <option value="7">7 days before</option>
+          </select>
+        </div>
+        <div style="background:rgba(91,110,245,0.06);border:1px solid rgba(91,110,245,0.15);border-radius:10px;padding:0.85rem;font-size:0.78rem;color:var(--muted);line-height:1.7">
+          💡 <strong style="color:var(--text)">How it works:</strong> When you login, a popup will show all records due within the set days. Each record has a <strong style="color:var(--accent2)">Send Email</strong> button that opens a pre-filled Gmail draft — just review and click Send.
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('reminderSettingsModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveReminderSettings()">Save Settings</button>
+    </div>
+  </div>
+</div>
+
+
+
+<div class="notif" id="notif"></div>
+
+<script>
+// ════════════════════════════════════════════
+// STAGE DEFINITIONS (from your sheet)
+// ════════════════════════════════════════════
+const STAGES = [
+  { name:'Generate PO',          who:'Purchase Assistant', how:'Tally',                                        whenLabel:'Whenever Needed', days:0,  whenRef:'po_date' },
+  { name:'Issue PO to Supplier', who:'Purchase Assistant', how:'WhatsApp PO Confirmation & Lead Time',         whenLabel:'+3 days from PO', days:3,  whenRef:'stage0_actual' },
+  { name:'Follow Up',            who:'Manish',             how:'WhatsApp Confirmation',                        whenLabel:'T-2 days before delivery', days:-2, whenRef:'delivery' },
+  { name:'Receive Material',     who:'Gate Incharge',      how:'Material Receiving Checklist',                 whenLabel:'Date of delivery', days:0,  whenRef:'delivery' },
+  { name:'QC Check',             who:'Store Assistant',    how:'Quality & Quantity Checklist',                 whenLabel:'+2 days from receive', days:2,  whenRef:'stage3_actual' },
+  { name:'Return Material',      who:'Store Assistant',    how:'QnQ Fail Checklist',                           whenLabel:'+2 days from QC', days:2,  whenRef:'stage4_actual' },
+  { name:'Store Material',       who:'Store Incharge',     how:'Material Storing Checklist',                   whenLabel:'Same day by 6pm', days:0,  whenRef:'stage5_actual' },
+  { name:'Accounts Process',     who:'Accountant',         how:'Start purchase accounts FMS',                  whenLabel:'+12 days', days:12, whenRef:'stage6_actual' },
+];
+
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+let shipments    = JSON.parse(localStorage.getItem('fms_shipments')      || '[]');
+let activityLog  = JSON.parse(localStorage.getItem('fms_activity_log')   || '[]');
+let lcbcRecords  = JSON.parse(localStorage.getItem('lcbc_records')       || '[]');
+let lcbcLog      = JSON.parse(localStorage.getItem('lcbc_activity_log')  || '[]');
+let poRecords    = JSON.parse(localStorage.getItem('po_records')         || '[]');
+let poLog        = JSON.parse(localStorage.getItem('po_activity_log')    || '[]');
+let sheetConfig     = JSON.parse(localStorage.getItem('fms_sheet')       || 'null');
+let lcbcSheetConfig = JSON.parse(localStorage.getItem('lcbc_sheet')      || 'null');
+let poSheetConfig   = JSON.parse(localStorage.getItem('po_sheet')        || 'null');
+let currentUser = '';
+let editId=null, lcbcEditId=null, poEditId=null;
+window._currentPDFData=null; window._currentPDFName=null;
+
+function saveFMS(){ localStorage.setItem('fms_shipments',JSON.stringify(shipments)); }
+function saveLCBCRec(){ localStorage.setItem('lcbc_records',JSON.stringify(lcbcRecords)); }
+function savePORec(){ localStorage.setItem('po_records',JSON.stringify(poRecords)); }
+function saveLogStore(key,arr){ localStorage.setItem(key,JSON.stringify(arr)); }
+function genId(p){ return (p||'ID')+'-'+Date.now().toString(36).toUpperCase(); }
+
+// ════════════════════════════════════════════
+// SESSION
+// ════════════════════════════════════════════
+function startSession(){
+  const n=document.getElementById('loginName').value.trim();
+  if(!n){document.getElementById('loginName').style.borderColor='var(--danger)';return;}
+  currentUser=n;
+  document.getElementById('loginOverlay').style.display='none';
+  document.getElementById('userNameDisplay').textContent=n;
+  document.getElementById('userAvatar').textContent=n.charAt(0).toUpperCase();
+  renderAll();
+  // Check reminders after login — show popup if any dues found
+  const due = checkReminders();
+  if(due.length > 0){
+    setTimeout(()=>openReminderModal(), 600);
+  }
+}
+
+// ════════════════════════════════════════════
+// LOG HELPERS
+// ════════════════════════════════════════════
+function logFMS(type,id,detail){ activityLog.unshift({id:Date.now(),type,user:currentUser,refId:id,detail:detail||'',timestamp:new Date().toISOString()}); if(activityLog.length>500)activityLog=activityLog.slice(0,500); saveLogStore('fms_activity_log',activityLog); }
+function logLCBC(type,id,detail){ lcbcLog.unshift({id:Date.now(),type,user:currentUser,refId:id,detail:detail||'',timestamp:new Date().toISOString()}); if(lcbcLog.length>500)lcbcLog=lcbcLog.slice(0,500); saveLogStore('lcbc_activity_log',lcbcLog); }
+function logPO(type,id,detail){ poLog.unshift({id:Date.now(),type,user:currentUser,refId:id,detail:detail||'',timestamp:new Date().toISOString()}); if(poLog.length>500)poLog=poLog.slice(0,500); saveLogStore('po_activity_log',poLog); }
+function fmtDate(iso){ const d=new Date(iso); return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true}); }
+function fmtD(d){ if(!d)return '—'; const dt=new Date(d); return dt.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); }
+
+// ════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  const btn=document.getElementById('topAddBtn');
+  if(id.startsWith('po_')){ btn.textContent='+ New PO'; btn.onclick=openPOModal; }
+  else if(id.startsWith('lcbc_')){ btn.textContent='+ New LC/BC'; btn.onclick=openLCBCModal; }
+  else{ btn.textContent='+ New Shipment'; btn.onclick=openAddShipment; }
+  renderPage(id);
+}
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+
+// ════════════════════════════════════════════
+// PURCHASE FMS — PLANNED DATE CALC
+// ════════════════════════════════════════════
+function addDays(dateStr,days){ if(!dateStr)return ''; const d=new Date(dateStr); d.setDate(d.getDate()+parseInt(days)); return d.toISOString().split('T')[0]; }
+function daysDiff(planned,actual){ if(!planned||!actual)return null; const p=new Date(planned),a=new Date(actual); return Math.round((a-p)/(1000*60*60*24)); }
+
+function autoCalcPlanned(){
+  const genDate=document.getElementById('po_gen_planned').value;
+  const leadTime=parseInt(document.getElementById('po_lead_time').value)||0;
+  if(!genDate)return;
+  const deliveryDate=addDays(genDate,leadTime);
+  // Stage 0 (Generate PO): planned = genDate
+  setStageField(0,'planned',genDate);
+  // Stage 1 (Issue PO): +3 from gen date
+  setStageField(1,'planned',addDays(genDate,3));
+  // Stage 2 (Follow Up): delivery - 2
+  setStageField(2,'planned',addDays(deliveryDate,-2));
+  // Stage 3 (Receive): delivery date
+  setStageField(3,'planned',deliveryDate);
+  // Stage 4 (QC): +2 from receive planned
+  setStageField(4,'planned',addDays(deliveryDate,2));
+  // Stage 5 (Return): +2 from QC planned
+  setStageField(5,'planned',addDays(deliveryDate,4));
+  // Stage 6 (Store): same as QC planned (same day by 6pm)
+  setStageField(6,'planned',addDays(deliveryDate,2));
+  // Stage 7 (Accounts): +12 from store planned
+  setStageField(7,'planned',addDays(deliveryDate,14));
+  // Recalc all statuses
+  for(let i=0;i<8;i++) calcStageStatus(i);
+}
+
+function setStageField(si,field,val){
+  const el=document.getElementById(`s${si}_${field}`);
+  if(el && el.readOnly) el.value=val||'';
+}
+
+function calcStageStatus(si){
+  const planned=gv(`s${si}_planned`);
+  const actual=gv(`s${si}_actual`);
+  const statusEl=document.getElementById(`s${si}_status`);
+  const delayEl=document.getElementById(`s${si}_delay`);
+  if(!statusEl)return;
+  if(!actual){ statusEl.value='Pending'; if(delayEl)delayEl.value=''; return; }
+  const diff=daysDiff(planned,actual);
+  statusEl.value=diff===null?'Pending':diff<=0?'On Time':'Delayed';
+  if(delayEl)delayEl.value=diff===null?'':(diff<=0?`${Math.abs(diff)}d early`:`+${diff}d late`);
+}
+
+// ════════════════════════════════════════════
+// PURCHASE FMS — MODAL
+// ════════════════════════════════════════════
+function buildStagesForm(po){
+  const c=document.getElementById('stagesContainer'); c.innerHTML='';
+  STAGES.forEach((s,i)=>{
+    const vals=po?.stages?.[i]||{};
+    const div=document.createElement('div');
+    div.className='stage-block'; div.style.marginBottom='0.8rem';
+    div.innerHTML=`
+      <div class="stage-header">
+        <div>
+          <div class="stage-title">${i+1}. ${s.name}</div>
+          <div class="stage-meta">👤 ${s.who} · 📋 ${s.how}</div>
+        </div>
+        <div class="stage-meta">${s.whenLabel}</div>
+      </div>
+      <div class="stage-body">
+        <div class="form-group">
+          <label>Planned Date</label>
+          <input id="s${i}_planned" type="date" value="${vals.planned||''}" readonly style="background:#eef0fa;color:var(--muted)">
+        </div>
+        <div class="form-group">
+          <label>Actual Date</label>
+          <input id="s${i}_actual" type="date" value="${vals.actual||''}" oninput="calcStageStatus(${i})">
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <input id="s${i}_status" type="text" value="${vals.status||'Pending'}" readonly style="background:#eef0fa;color:var(--muted);font-weight:600;${vals.status==='On Time'?'color:#0e9e6e':vals.status==='Delayed'?'color:#d4234a':'color:var(--muted)'}">
+        </div>
+        <div class="form-group">
+          <label>Delay</label>
+          <input id="s${i}_delay" type="text" value="${vals.delay||''}" readonly style="background:#eef0fa;color:${vals.delay&&vals.delay.includes('+')?' #d4234a':'#0e9e6e'}">
+        </div>
+      </div>`;
+    c.appendChild(div);
+  });
+}
+
+function openPOModal(){
+  poEditId=null;
+  document.getElementById('poModalTitle').textContent='New Purchase Order';
+  document.getElementById('po_timestamp').value=new Date().toISOString().slice(0,16);
+  ['po_number','po_vendor','po_qty','po_location','po_lead_time','po_gen_planned'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  buildStagesForm(null);
+  openModal('poModal');
+}
+
+function openPOEdit(id){
+  poEditId=id; const po=poRecords.find(x=>x.id===id); if(!po)return;
+  document.getElementById('poModalTitle').textContent='Edit PO — '+po.po_number;
+  document.getElementById('po_timestamp').value=po.timestamp||'';
+  document.getElementById('po_number').value=po.po_number||'';
+  document.getElementById('po_vendor').value=po.vendor||'';
+  document.getElementById('po_qty').value=po.qty||'';
+  document.getElementById('po_location').value=po.location||'';
+  document.getElementById('po_lead_time').value=po.lead_time||'';
+  document.getElementById('po_gen_planned').value=po.gen_planned||'';
+  buildStagesForm(po);
+  openModal('poModal');
+}
+
+function savePO(){
+  const poNum=gv('po_number'), vendor=gv('po_vendor');
+  if(!poNum||!vendor){notify('PO Number and Vendor are required!','danger');return;}
+  const stages=STAGES.map((_,i)=>({
+    planned: gv(`s${i}_planned`), actual: gv(`s${i}_actual`),
+    status: gv(`s${i}_status`), delay: gv(`s${i}_delay`)
+  }));
+  const data={
+    id:poEditId||genId('PO'), timestamp:gv('po_timestamp'),
+    po_number:poNum, vendor:vendor, qty:gv('po_qty'), location:gv('po_location'),
+    lead_time:gv('po_lead_time'), gen_planned:gv('po_gen_planned'), stages
+  };
+  if(poEditId){ poRecords[poRecords.findIndex(x=>x.id===poEditId)]=data; logPO('edit',data.id,`Updated PO: ${data.po_number}`); }
+  else{ poRecords.unshift(data); logPO('create',data.id,`Created PO: ${data.po_number} — Vendor: ${data.vendor}`); }
+  savePORec(); closeModal('poModal'); notify(poEditId?'PO updated!':'PO created!'); renderAll();
+  if(poSheetConfig) syncPOSheet(true);
+}
+
+function deletePO(id){
+  if(!confirm('Delete this PO?'))return;
+  const po=poRecords.find(x=>x.id===id); logPO('delete',id,`Deleted PO: ${po?.po_number||'—'}`);
+  poRecords=poRecords.filter(x=>x.id!==id); savePORec(); notify('PO deleted','warning'); renderAll();
+}
+
+// ════════════════════════════════════════════
+// PO HELPERS
+// ════════════════════════════════════════════
+function poProgress(po){ const done=po.stages.filter(s=>s.actual).length; return Math.round((done/8)*100); }
+function poHasDelay(po){ return po.stages.some(s=>s.status==='Delayed'); }
+function poComplete(po){ return po.stages.every(s=>s.actual); }
+function currentStage(po){ const i=po.stages.findIndex(s=>!s.actual); return i===-1?8:i; }
+function statusColor(s){ return s==='On Time'?'var(--success)':s==='Delayed'?'var(--danger)':'var(--muted)'; }
+
+// ════════════════════════════════════════════
+// PO RENDERS
+// ════════════════════════════════════════════
+function renderPODashboard(){
+  const t=poRecords.length, comp=poRecords.filter(p=>poComplete(p)).length,
+    del=poRecords.filter(p=>poHasDelay(p)).length, ontrack=poRecords.filter(p=>!poComplete(p)&&!poHasDelay(p)).length;
+  document.getElementById('poStats').innerHTML=`
+    <div class="stat-card"><div class="stat-label">Total POs</div><div class="stat-value accent">${t}</div></div>
+    <div class="stat-card"><div class="stat-label">Complete</div><div class="stat-value success">${comp}</div></div>
+    <div class="stat-card"><div class="stat-label">Delayed</div><div class="stat-value danger">${del}</div></div>
+    <div class="stat-card"><div class="stat-label">On Track</div><div class="stat-value warning">${ontrack}</div></div>
+    <div class="stat-card"><div class="stat-label">In Progress</div><div class="stat-value accent">${t-comp}</div></div>`;
+  const recent=poRecords.slice(0,6);
+  if(!recent.length){document.getElementById('poDashCards').innerHTML='<div style="text-align:center;padding:3rem;color:var(--muted)">🛒 No POs yet. Create your first one!</div>';return;}
+  document.getElementById('poDashCards').innerHTML=recent.map(po=>{
+    const p=poProgress(po), cs=currentStage(po), hasDelay=poHasDelay(po), comp=poComplete(po);
+    return`<div class="po-card ${comp?'complete':hasDelay?'delayed':'ontrack'}" onclick="openPOEdit('${po.id}')">
+      <div class="po-card-head">
+        <div class="po-card-ref">${po.po_number}</div>
+        ${comp?'<span class="badge badge-success">Complete</span>':hasDelay?'<span class="badge badge-danger">Delayed</span>':'<span class="badge badge-warning">In Progress</span>'}
+      </div>
+      <div class="po-card-meta">
+        <div class="po-field"><div class="po-field-label">Vendor</div>${po.vendor||'—'}</div>
+        <div class="po-field"><div class="po-field-label">Qty</div>${po.qty||'—'}</div>
+        <div class="po-field"><div class="po-field-label">Lead Time</div>${po.lead_time||'—'} days</div>
+        <div class="po-field"><div class="po-field-label">Current Stage</div>${cs<8?STAGES[cs].name:'All Done'}</div>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${p}%;${hasDelay?'background:linear-gradient(90deg,var(--danger),#fb7185)':''}"></div></div>
+      <div style="font-size:0.67rem;color:var(--muted);margin-top:0.3rem;font-family:'DM Mono',monospace">${p}% complete · Stage ${cs+1}/8</div>
+    </div>`;
+  }).join('');
+}
+
+function renderPOList(){
+  const body=document.getElementById('poListBody'); if(!body)return;
+  const sf=document.getElementById('poStatusFilter')?.value||'';
+  let recs=poRecords;
+  if(sf==='On Time') recs=recs.filter(p=>!poHasDelay(p)&&!poComplete(p));
+  else if(sf==='Delayed') recs=recs.filter(p=>poHasDelay(p));
+  else if(sf==='Complete') recs=recs.filter(p=>poComplete(p));
+  if(!recs.length){body.innerHTML='<tr><td colspan="10" style="text-align:center;padding:2rem;color:var(--muted)">No records</td></tr>';return;}
+  body.innerHTML=recs.map(po=>{
+    const p=poProgress(po), cs=currentStage(po), hasDelay=poHasDelay(po), comp=poComplete(po);
+    return`<tr>
+      <td class="mono">${po.po_number}</td><td>${po.vendor||'—'}</td><td>${po.qty||'—'}</td><td>${po.location||'—'}</td>
+      <td>${fmtD(po.gen_planned)}</td><td>${po.lead_time||'—'} days</td>
+      <td style="font-size:0.75rem">${cs<8?`(${cs+1}) ${STAGES[cs].name}`:'✅ All Done'}</td>
+      <td>${hasDelay?'<span class="badge badge-delayed">⚠ Delayed</span>':comp?'<span class="badge badge-success">✓ Done</span>':'<span class="badge badge-ontime">On Track</span>'}</td>
+      <td style="min-width:90px"><div class="progress-bar-wrap"><div class="progress-bar" style="width:${p}%;${hasDelay?'background:linear-gradient(90deg,var(--danger),#fb7185)':''}"></div></div><span style="font-size:0.67rem;color:var(--muted)">${p}%</span></td>
+      <td><div style="display:flex;gap:0.35rem"><button class="btn btn-outline btn-sm" onclick="openPOEdit('${po.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deletePO('${po.id}')">Del</button></div></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderTimeline(){
+  const wrap=document.getElementById('timelineWrap'); if(!wrap)return;
+  const sf=parseInt(document.getElementById('tlStageFilter')?.value);
+  let recs=poRecords;
+  const sq=document.querySelector('#page-po_timeline .search-input')?.value?.toLowerCase()||'';
+  if(sq) recs=recs.filter(p=>(p.po_number||'').toLowerCase().includes(sq)||(p.vendor||'').toLowerCase().includes(sq));
+  if(!recs.length){wrap.innerHTML='<div style="text-align:center;padding:3rem;color:var(--muted)">No records</div>';return;}
+
+  const stages=isNaN(sf)?STAGES:STAGES.filter((_,i)=>i===sf);
+  const stageIdxs=isNaN(sf)?[0,1,2,3,4,5,6,7]:[sf];
+
+  let html=`<table style="width:100%;border-collapse:collapse;font-size:0.78rem;">
+    <thead>
+      <tr style="background:var(--surface2);border-bottom:1.5px solid var(--border)">
+        <th style="padding:0.65rem 0.9rem;text-align:left;font-size:0.62rem;font-family:'DM Mono',monospace;color:var(--muted);text-transform:uppercase;min-width:120px;border-right:1px solid var(--border)">PO / Vendor</th>`;
+  stageIdxs.forEach(i=>{
+    html+=`<th colspan="4" style="padding:0.65rem 0.9rem;text-align:center;font-size:0.62rem;font-family:'DM Mono',monospace;color:var(--accent2);text-transform:uppercase;border-right:1px solid var(--border)">${i+1}. ${STAGES[i].name}</th>`;
+  });
+  html+=`</tr><tr style="background:var(--surface2);border-bottom:1px solid var(--border)"><th style="border-right:1px solid var(--border)"></th>`;
+  stageIdxs.forEach(()=>{
+    ['Planned','Actual','Status','Delay'].forEach(h=>{
+      html+=`<th style="padding:0.5rem 0.7rem;font-size:0.6rem;font-family:'DM Mono',monospace;color:var(--muted);text-transform:uppercase;border-right:1px solid var(--border);min-width:90px">${h}</th>`;
+    });
+  });
+  html+=`</tr></thead><tbody>`;
+  recs.forEach(po=>{
+    html+=`<tr style="border-bottom:1px solid var(--border)"><td style="padding:0.65rem 0.9rem;border-right:1px solid var(--border);"><div style="font-weight:700;font-size:0.78rem">${po.po_number}</div><div style="font-size:0.67rem;color:var(--muted);font-family:'DM Mono',monospace">${po.vendor||'—'}</div></td>`;
+    stageIdxs.forEach(i=>{
+      const s=po.stages[i]||{};
+      const statusColor=s.status==='On Time'?'color:#0e9e6e':s.status==='Delayed'?'color:#d4234a':'color:var(--muted)';
+      const delayColor=s.delay&&s.delay.includes('+')?'color:#d4234a':'color:#0e9e6e';
+      html+=`<td style="padding:0.55rem 0.7rem;border-right:1px solid var(--border)">${fmtD(s.planned)||'—'}</td>
+             <td style="padding:0.55rem 0.7rem;border-right:1px solid var(--border)">${fmtD(s.actual)||'—'}</td>
+             <td style="padding:0.55rem 0.7rem;border-right:1px solid var(--border);${statusColor};font-weight:600;font-size:0.72rem">${s.status||'Pending'}</td>
+             <td style="padding:0.55rem 0.7rem;border-right:1px solid var(--border);${delayColor};font-family:'DM Mono',monospace;font-size:0.72rem">${s.delay||'—'}</td>`;
+    });
+    html+=`</tr>`;
+  });
+  html+=`</tbody></table>`;
+  wrap.innerHTML=html;
+}
+
+function filterTimeline(inp){
+  renderTimeline();
+}
+
+function renderPOLog(){
+  const b=document.getElementById('poLogBody'); if(!b)return;
+  const sq=document.querySelector('#page-po_log .search-input')?.value?.toLowerCase()||'';
+  let logs=poLog;
+  if(sq) logs=logs.filter(l=>(l.user||'').toLowerCase().includes(sq)||(l.refId||'').toLowerCase().includes(sq));
+  renderLogEntries(b,logs);
+}
+
+// ════════════════════════════════════════════
+// IMPORT FMS CRUD
+// ════════════════════════════════════════════
+function openAddShipment(){editId=null;document.getElementById('modalTitle').textContent='New Shipment';clearFMSForm();openModal('addModal');}
+function openEdit(id){editId=id;const s=shipments.find(x=>x.id===id);if(!s)return;document.getElementById('modalTitle').textContent='Edit — '+s.id;window._currentStageDones=JSON.parse(JSON.stringify(s.stage_dones||{}));fillFMSForm(s);openModal('addModal');}
+function clearFMSForm(){['f_company','f_pi_number','f_pi_amount','f_currency','f_supplier','f_ce_number','f_payment_mode','f_direct_payment_date','f_direct_payment_amount','f_direct_payment_remark','f_lc_start_date','f_lc_number','f_lc_amount','f_lc_expiry','f_lc_type','f_lc_amended','f_lc_amended_amount','f_lc_amended_expiry','f_lc_amended_remark','f_transport','f_origin','f_destination','f_eta','f_expected_delivery','f_inv_number','f_inv_amount','f_doc_type','f_copy_type','f_checklist','f_boe','f_liner_date','f_liner_amount','f_duty_with','f_duty_without','f_wb_date','f_wb_amount','f_delivery','f_received_date','f_qc','f_qc_remark'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=el.tagName==='SELECT'?el.options[0]?.value:'';});
+  document.getElementById('qcRemarkGroup').style.display='none';
+  document.getElementById('lcAmendedFields').style.display='none';
+  document.getElementById('directPaymentFields').style.display='none';
+  document.getElementById('lcPaymentFields').style.display='none';
+  clearPDF();resetStageDones();calcStageDeadlines();}
+function fillFMSForm(s){const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v||'';}; set('f_company',s.company);set('f_pi_number',s.pi_number);set('f_pi_amount',s.pi_amount);set('f_currency',s.currency);set('f_supplier',s.supplier);set('f_ce_number',s.ce_number);
+  set('f_payment_mode',s.payment_mode||'');
+  document.getElementById('directPaymentFields').style.display=s.payment_mode==='Direct'?'block':'none';
+  document.getElementById('lcPaymentFields').style.display=s.payment_mode==='LC'?'block':'none';
+  set('f_direct_payment_date',s.direct_payment_date);set('f_direct_payment_amount',s.direct_payment_amount);set('f_direct_payment_remark',s.direct_payment_remark);
+  set('f_lc_start_date',s.lc_start_date);set('f_lc_number',s.lc_number);set('f_lc_amount',s.lc_amount);set('f_lc_expiry',s.lc_expiry);set('f_lc_type',s.lc_type);set('f_lc_amended',s.lc_amended||'No');set('f_lc_amended_amount',s.lc_amended_amount);set('f_lc_amended_expiry',s.lc_amended_expiry);set('f_lc_amended_remark',s.lc_amended_remark);document.getElementById('lcAmendedFields').style.display=s.lc_amended==='Yes'?'block':'none';set('f_transport',s.transport);set('f_origin',s.origin);set('f_destination',s.destination);set('f_eta',s.eta);set('f_expected_delivery',s.expected_delivery);set('f_inv_number',s.inv_number);set('f_inv_amount',s.inv_amount);set('f_doc_type',s.doc_type);set('f_copy_type',s.copy_type);set('f_checklist',s.checklist);set('f_boe',s.boe);set('f_liner_date',s.liner_date);set('f_liner_amount',s.liner_amount);set('f_duty_with',s.duty_with);set('f_duty_without',s.duty_without);set('f_wb_date',s.wb_date);set('f_wb_amount',s.wb_amount);set('f_delivery',s.delivery);set('f_received_date',s.received_date);set('f_qc',s.qc);set('f_qc_remark',s.qc_remark);document.getElementById('qcRemarkGroup').style.display=s.qc==='Issue'?'block':'none';clearPDF();if(s.doc_pdf_name){window._currentPDFData=s.doc_pdf_data||null;window._currentPDFName=s.doc_pdf_name;document.getElementById('f_doc_pdf_name').textContent=s.doc_pdf_name;document.getElementById('f_doc_pdf_preview').style.display='flex';}
+  // Restore stage dones
+  const sd=s.stage_dones||{};
+  FMS_STAGES.forEach(sk=>{
+    const btn=document.getElementById(`stage_${sk}_btn`);
+    const statusEl=document.getElementById(`stage_${sk}_status`);
+    if(btn&&sd[sk]){btn.textContent='✅ Done';btn.classList.add('done');btn.onclick=null;}
+    if(statusEl&&sd[sk]) statusEl.textContent='Completed: '+fmtD(sd[sk].date)+(sd[sk].reason?' | Reason: '+sd[sk].reason:'');
+  });
+  calcStageDeadlines();
+}
+function togglePaymentMode(el){
+  const isLC     = el.value === 'LC';
+  const isDirect = el.value === 'Direct';
+  document.getElementById('directPaymentFields').style.display = isDirect ? 'block' : 'none';
+  document.getElementById('lcPaymentFields').style.display     = isLC     ? 'block' : 'none';
+  // Reset LC amended if LC section hidden
+  if(!isLC){ const la=document.getElementById('f_lc_amended'); if(la)la.value='No'; document.getElementById('lcAmendedFields').style.display='none'; }
+}
+function toggleLCAmended(el){document.getElementById('lcAmendedFields').style.display=el.value==='Yes'?'block':'none';}
+function toggleQCRemark(el){document.getElementById('qcRemarkGroup').style.display=el.value==='Issue'?'block':'none';}
+function gv(id){const el=document.getElementById(id);return el?el.value.trim():'';}
+function saveShipment(){
+  if(!gv('f_pi_number')||!gv('f_pi_amount')){notify('PI Number and Amount required!','danger');return;}
+  // Collect stage dones from current form state (in-memory)
+  const existing=editId?shipments.find(x=>x.id===editId):null;
+  const data={id:editId||genId('FMS'),created:editId?(shipments.find(x=>x.id===editId)||{}).created:new Date().toISOString(),
+    company:gv('f_company'),pi_number:gv('f_pi_number'),pi_amount:gv('f_pi_amount'),currency:gv('f_currency'),supplier:gv('f_supplier'),ce_number:gv('f_ce_number'),
+    payment_mode:gv('f_payment_mode'),
+    direct_payment_date:gv('f_direct_payment_date'),direct_payment_amount:gv('f_direct_payment_amount'),direct_payment_remark:gv('f_direct_payment_remark'),
+    lc_start_date:gv('f_lc_start_date'),lc_number:gv('f_lc_number'),lc_amount:gv('f_lc_amount'),lc_expiry:gv('f_lc_expiry'),lc_type:gv('f_lc_type'),
+    lc_amended:gv('f_lc_amended'),lc_amended_amount:gv('f_lc_amended_amount'),lc_amended_expiry:gv('f_lc_amended_expiry'),lc_amended_remark:gv('f_lc_amended_remark'),
+    transport:gv('f_transport'),origin:gv('f_origin'),destination:gv('f_destination'),eta:gv('f_eta'),expected_delivery:gv('f_expected_delivery'),
+    inv_number:gv('f_inv_number'),inv_amount:gv('f_inv_amount'),doc_type:gv('f_doc_type'),copy_type:gv('f_copy_type'),
+    doc_pdf_name:window._currentPDFName||'',doc_pdf_data:window._currentPDFData||'',
+    checklist:gv('f_checklist'),boe:gv('f_boe'),
+    liner_date:gv('f_liner_date'),liner_amount:gv('f_liner_amount'),duty_with:gv('f_duty_with'),duty_without:gv('f_duty_without'),
+    wb_date:gv('f_wb_date'),wb_amount:gv('f_wb_amount'),delivery:gv('f_delivery'),received_date:gv('f_received_date'),
+    qc:gv('f_qc'),qc_remark:gv('f_qc_remark'),
+    stage_dones: window._currentStageDones||existing?.stage_dones||{}
+  };
+  if(editId){shipments[shipments.findIndex(x=>x.id===editId)]=data;logFMS('edit',data.id,'Updated shipment');}else{shipments.unshift(data);logFMS('create',data.id,`PI: ${data.pi_number}`);}
+  saveFMS();closeModal('addModal');notify(editId?'Shipment updated!':'Shipment added!');renderAll();if(sheetConfig)syncFMSSheet(true);
+}
+function deleteShipment(id){if(!confirm('Delete?'))return;const s=shipments.find(x=>x.id===id);logFMS('delete',id,`Deleted PI: ${s?.pi_number}`);shipments=shipments.filter(x=>x.id!==id);saveFMS();notify('Deleted','warning');renderAll();}
+function toggleField(id,f,v1,v2){const s=shipments.find(x=>x.id===id);if(!s)return;s[f]=s[f]===v1?v2:v1;saveFMS();renderAll();}
+function toggleQC(id){const s=shipments.find(x=>x.id===id);if(!s)return;s.qc=s.qc==='Issue'?'All Proper':'Issue';if(s.qc==='All Proper')s.qc_remark='';saveFMS();renderAll();}
+
+// ════════════════════════════════════════════
+// LC/BC CRUD
+// ════════════════════════════════════════════
+function openLCBCModal(){lcbcEditId=null;document.getElementById('lcbcModalTitle').textContent='New LC/BC Record';clearLCBCForm();openModal('lcbcModal');}
+function openLCBCEdit(id){lcbcEditId=id;const r=lcbcRecords.find(x=>x.id===id);if(!r)return;document.getElementById('lcbcModalTitle').textContent='Edit LC/BC — '+r.id;fillLCBCForm(r);openModal('lcbcModal');}
+function clearLCBCForm(){
+  ['lc_company','lc_reg_payment_mode',
+   'lc_open_date','lc_num','lc_amt','lc_currency','lc_expiry','lc_type','lc_seller','lc_buyer',
+   'lc_direct_date','lc_direct_amount','lc_direct_currency','lc_direct_buyer','lc_direct_seller',
+   'inv_num','inv_amt','inv_tenure',
+   'lc_due_date','lc_pay_amount','lc_payment_method',
+   'bc_num','bc_amt','bc_due_date','pay_status','lc_remind_email','lc_remind_days'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.value = el.tagName==='SELECT' ? el.options[0]?.value : '';
+  });
+  document.getElementById('bcSection').style.display='none';
+  document.getElementById('lcbc_lcFields').style.display='none';
+  document.getElementById('lcbc_directFields').style.display='none';
+  document.getElementById('lcbc_invoiceSection').style.display='none';
+  document.getElementById('lcbc_dueSection').style.display='none';
+  document.getElementById('lcbc_statusSection').style.display='none';
+}
+function fillLCBCForm(r){
+  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v||'';};
+  const show=v=>v?'block':'none';
+  set('lc_company',r.lc_company);
+  set('lc_reg_payment_mode', r.lc_reg_payment_mode||'');
+  const isLC=r.lc_reg_payment_mode==='LC', isDirect=r.lc_reg_payment_mode==='Direct';
+  const anyMode=isLC||isDirect;
+  document.getElementById('lcbc_lcFields').style.display     = show(isLC);
+  document.getElementById('lcbc_directFields').style.display = show(isDirect);
+  document.getElementById('lcbc_invoiceSection').style.display = show(anyMode);
+  document.getElementById('lcbc_dueSection').style.display     = show(anyMode);
+  document.getElementById('lcbc_statusSection').style.display  = show(anyMode);
+  if(isDirect){
+    document.getElementById('lcbc_dueSectionTitle').textContent='4. Direct Payment Due & Payment via';
+    document.getElementById('lcbc_dueDateLabel').textContent='Due Date';
+    document.getElementById('lcbc_dueAmtLabel').textContent='Due Amount';
+  } else {
+    document.getElementById('lcbc_dueSectionTitle').textContent='4. LC Due & Payment via';
+    document.getElementById('lcbc_dueDateLabel').textContent='LC Due Date';
+    document.getElementById('lcbc_dueAmtLabel').textContent='LC Payment Amount';
+  }
+  // LC fields
+  set('lc_open_date',r.lc_open_date);set('lc_num',r.lc_num);set('lc_amt',r.lc_amt);
+  set('lc_currency',r.lc_currency||'USD');set('lc_expiry',r.lc_expiry);set('lc_type',r.lc_type);
+  set('lc_seller',r.lc_seller);set('lc_buyer',r.lc_buyer);
+  // Direct fields
+  set('lc_direct_date',r.lc_direct_date);set('lc_direct_amount',r.lc_direct_amount);
+  set('lc_direct_currency',r.lc_direct_currency||'USD');
+  set('lc_direct_buyer',r.lc_direct_buyer);set('lc_direct_seller',r.lc_direct_seller);
+  // Invoice
+  set('inv_num',r.inv_num);set('inv_amt',r.inv_amt);set('inv_tenure',r.inv_tenure);
+  // Due & payment
+  set('lc_due_date',r.lc_due_date);set('lc_pay_amount',r.lc_pay_amount);
+  set('lc_payment_method',r.lc_payment_method);
+  document.getElementById('bcSection').style.display=r.lc_payment_method==='BC'?'block':'none';
+  set('bc_num',r.bc_num);set('bc_amt',r.bc_amt);set('bc_due_date',r.bc_due_date);
+  set('pay_status',r.pay_status);
+  set('lc_remind_email',r.lc_remind_email);
+  set('lc_remind_days',r.lc_remind_days||'3');
+}
+function toggleLCBCMode(el){
+  const isLC=el.value==='LC', isDirect=el.value==='Direct';
+  const show=v=>v?'block':'none';
+  document.getElementById('lcbc_lcFields').style.display     = show(isLC);
+  document.getElementById('lcbc_directFields').style.display = show(isDirect);
+  const anyMode = isLC||isDirect;
+  document.getElementById('lcbc_invoiceSection').style.display = show(anyMode);
+  document.getElementById('lcbc_dueSection').style.display     = show(anyMode);
+  document.getElementById('lcbc_statusSection').style.display  = show(anyMode);
+  // Relabel due section based on mode
+  if(isDirect){
+    document.getElementById('lcbc_dueSectionTitle').textContent = '4. Direct Payment Due & Payment via';
+    document.getElementById('lcbc_dueDateLabel').textContent    = 'Due Date';
+    document.getElementById('lcbc_dueAmtLabel').textContent     = 'Due Amount';
+  } else {
+    document.getElementById('lcbc_dueSectionTitle').textContent = '4. LC Due & Payment via';
+    document.getElementById('lcbc_dueDateLabel').textContent    = 'LC Due Date';
+    document.getElementById('lcbc_dueAmtLabel').textContent     = 'LC Payment Amount';
+  }
+  if(!anyMode) document.getElementById('bcSection').style.display='none';
+}
+function toggleBCSection(el){document.getElementById('bcSection').style.display=el.value==='BC'?'block':'none';}
+function saveLCBC(){if(!gv('lc_company')){notify('Company required!','danger');return;}const mode=gv('lc_reg_payment_mode');if(!mode){notify('Payment Method required!','danger');return;}if(mode==='LC'&&(!gv('lc_num')||!gv('lc_amt'))){notify('LC Number and Amount required!','danger');return;}const data={id:lcbcEditId||genId('LCBC'),created:lcbcEditId?(lcbcRecords.find(x=>x.id===lcbcEditId)||{}).created:new Date().toISOString(),lc_company:gv('lc_company'),lc_reg_payment_mode:mode,lc_direct_date:gv('lc_direct_date'),lc_direct_amount:gv('lc_direct_amount'),lc_direct_currency:gv('lc_direct_currency')||'USD',lc_direct_buyer:gv('lc_direct_buyer'),lc_direct_seller:gv('lc_direct_seller'),lc_open_date:gv('lc_open_date'),lc_num:gv('lc_num'),lc_amt:gv('lc_amt'),lc_currency:gv('lc_currency')||'USD',lc_expiry:gv('lc_expiry'),lc_type:gv('lc_type'),lc_seller:gv('lc_seller'),lc_buyer:gv('lc_buyer'),inv_num:gv('inv_num'),inv_amt:gv('inv_amt'),inv_tenure:gv('inv_tenure'),lc_due_date:gv('lc_due_date'),lc_pay_amount:gv('lc_pay_amount'),lc_payment_method:gv('lc_payment_method'),bc_num:gv('bc_num'),bc_amt:gv('bc_amt'),bc_due_date:gv('bc_due_date'),pay_status:gv('pay_status'),lc_remind_email:gv('lc_remind_email'),lc_remind_days:gv('lc_remind_days')||'3'};if(lcbcEditId){lcbcRecords[lcbcRecords.findIndex(x=>x.id===lcbcEditId)]=data;logLCBC('edit',data.id,'Updated');}else{lcbcRecords.unshift(data);logLCBC('create',data.id,`${mode}: ${data.lc_num||data.lc_direct_date}`);}saveLCBCRec();closeModal('lcbcModal');notify(lcbcEditId?'Updated!':'Record added!');renderAll();if(lcbcSheetConfig)syncLCBCSheet(true);}
+function deleteLCBC(id){if(!confirm('Delete?'))return;const r=lcbcRecords.find(x=>x.id===id);logLCBC('delete',id,`Deleted LC: ${r?.lc_num}`);lcbcRecords=lcbcRecords.filter(x=>x.id!==id);saveLCBCRec();notify('Deleted','warning');renderAll();}
+function toggleLCBCPay(id){const r=lcbcRecords.find(x=>x.id===id);if(!r)return;r.pay_status=r.pay_status==='Yes'?'No':'Yes';saveLCBCRec();renderAll();}
+
+// ════════════════════════════════════════════
+// BADGE / FORMAT HELPERS
+// ════════════════════════════════════════════
+function calcProgress(s){let d=0;if(s.pi_number)d++;if(s.lc_number)d++;if(s.transport)d++;if(s.inv_number)d++;if(s.checklist==='Yes')d++;if(s.boe==='Done')d++;if(s.liner_amount)d++;if(s.duty_with||s.duty_without)d++;if(s.wb_amount)d++;if(s.delivery==='Yes')d++;if(s.qc)d++;return Math.round((d/11)*100);}
+function transportBadge(t){return t==='Air'?'<span class="badge badge-info">✈ Air</span>':t==='Sea'?'<span class="badge badge-info">⚓ Sea</span>':'<span class="badge badge-muted">—</span>';}
+function ynBadge(v){return v==='Yes'?'<span class="badge badge-success">Yes</span>':'<span class="badge badge-warning">No</span>';}
+function boeB(v){return v==='Done'?'<span class="badge badge-success">Done</span>':'<span class="badge badge-warning">Pending</span>';}
+function pmBadge(v){return v==='BC'?'<span class="badge badge-purple">🔷 BC</span>':v==='Bank'?'<span class="badge badge-info">🏦 Bank</span>':'<span class="badge badge-muted">—</span>';}
+function ltBadge(v){return v==='Sight'?'<span class="badge badge-success">Sight</span>':v==='Usance'?'<span class="badge badge-warning">Usance</span>':'<span class="badge badge-muted">—</span>';}
+function fmt(n){return n?parseFloat(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';}
+function fmsAct(id){return`<div style="display:flex;gap:0.35rem"><button class="btn btn-outline btn-sm" onclick="openEdit('${id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteShipment('${id}')">Del</button></div>`;}
+function lcbcAct(id){return`<div style="display:flex;gap:0.35rem"><button class="btn btn-outline btn-sm" onclick="openLCBCEdit('${id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteLCBC('${id}')">Del</button></div>`;}
+function emptyRow(c,m){return`<tr><td colspan="${c}" style="text-align:center;padding:2rem;color:var(--muted)">${m||'No records'}</td></tr>`;}
+
+// ════════════════════════════════════════════
+// RENDER ALL
+// ════════════════════════════════════════════
+function renderAll(){
+  renderGlobalDashboard();renderShipTable();renderPITable();renderLCTable();renderTransportTable();renderDocTable();renderCheckTable();renderBOETable();renderLinerTable();renderDutyTable();renderWBTable();renderDelTable();renderQCTable();renderActivityLog();
+  renderLCBCDashboard();renderLCBCLcTable();renderLCBCInvTable();renderLCBCPayTable();renderLCBCBcTable();renderLCBCStatusTable();renderLCBCLog();
+  renderPODashboard();renderPOList();renderTimeline();renderPOLog();
+}
+function renderPage(id){
+  const map={dashboard:renderGlobalDashboard,activitylog:renderActivityLog,shipments:renderShipTable,pi:renderPITable,lc:renderLCTable,transport:renderTransportTable,documents:renderDocTable,checklist:renderCheckTable,boe:renderBOETable,liner:renderLinerTable,duty:renderDutyTable,waybill:renderWBTable,delivery:renderDelTable,quality:renderQCTable,lcbc_dashboard:renderLCBCDashboard,lcbc_lc:renderLCBCLcTable,lcbc_invoice:renderLCBCInvTable,lcbc_payment:renderLCBCPayTable,lcbc_bc:renderLCBCBcTable,lcbc_status:renderLCBCStatusTable,lcbc_log:renderLCBCLog,po_dashboard:renderPODashboard,po_list:renderPOList,po_timeline:renderTimeline,po_log:renderPOLog};
+  if(map[id])map[id]();
+}
+
+// ════════════════════════════════════════════
+// GLOBAL DASHBOARD
+// ════════════════════════════════════════════
+function renderGlobalDashboard(){
+  const ts=shipments.length, tl=lcbcRecords.length, tp=poRecords.length,
+    del=shipments.filter(s=>s.delivery==='Yes').length,
+    paid=lcbcRecords.filter(r=>r.pay_status==='Yes').length,
+    pdel=poRecords.filter(p=>poHasDelay(p)).length;
+  document.getElementById('globalStats').innerHTML=`
+    <div class="stat-card"><div class="stat-label">Import Shipments</div><div class="stat-value accent">${ts}</div></div>
+    <div class="stat-card"><div class="stat-label">Delivered</div><div class="stat-value success">${del}</div></div>
+    <div class="stat-card"><div class="stat-label">LC/BC Records</div><div class="stat-value accent">${tl}</div></div>
+    <div class="stat-card"><div class="stat-label">LC Paid</div><div class="stat-value success">${paid}</div></div>
+    <div class="stat-card"><div class="stat-label">Purchase Orders</div><div class="stat-value accent">${tp}</div></div>
+    <div class="stat-card"><div class="stat-label">PO Delays</div><div class="stat-value danger">${pdel}</div></div>`;
+  // Recent import — show from current pending stage
+  const rs=shipments.slice(0,3);
+  document.getElementById('dashShipments').innerHTML=rs.length?rs.map(s=>{
+    const stageNames=['PI','Open LC','Transport','Documents','Checklist','Bill of Entry','Liner+Duty','Way Bill','Delivery','QC'];
+    const stageKeys=['pi_number','lc_number','transport','inv_number','checklist','boe','liner_amount','wb_amount','delivery','qc'];
+    const stageDone=[!!s.pi_number,!!s.lc_number,!!s.transport,!!s.inv_number,s.checklist==='Yes',s.boe==='Done',!!(s.liner_amount&&(s.duty_with||s.duty_without)),!!s.wb_amount,s.delivery==='Yes',!!s.qc];
+    const pendingIdx=stageDone.findIndex(d=>!d);
+    const pendingStage=pendingIdx===-1?'All Done ✅':stageNames[pendingIdx];
+    const pendingStages=pendingIdx===-1?[]:stageNames.slice(pendingIdx);
+    return`<div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:0.8rem 1rem;margin-bottom:0.6rem;cursor:pointer;border-left:3px solid ${s.delivery==='Yes'?'var(--success)':'var(--warning)'}" onclick="openEdit('${s.id}')">
+      <div style="font-weight:700;font-size:0.85rem">${s.id} <span style="font-size:0.68rem;color:var(--muted)">${s.company||''}</span></div>
+      <div style="font-size:0.73rem;color:var(--muted)">${s.pi_number||'—'} · ${s.currency} ${fmt(s.pi_amount)}</div>
+      <div style="margin-top:0.35rem;font-size:0.72rem;color:var(--accent2);font-weight:600">⏳ Pending from: ${pendingStage}</div>
+      ${pendingIdx!==-1&&pendingIdx<stageNames.length-1?`<div style="font-size:0.67rem;color:var(--muted);margin-top:0.15rem">→ ${pendingStages.slice(0,3).join(' → ')}${pendingStages.length>3?'...':''}</div>`:''}
+    </div>`;
+  }).join(''):'<div style="color:var(--muted);font-size:0.83rem;padding:1rem">No shipments yet</div>';
+  // Recent POs
+  const rp=poRecords.slice(0,3);
+  document.getElementById('dashPOs').innerHTML=rp.length?rp.map(po=>`<div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:0.8rem 1rem;margin-bottom:0.6rem;cursor:pointer;border-left:3px solid ${poComplete(po)?'var(--success)':poHasDelay(po)?'var(--danger)':'var(--warning)'}" onclick="openPOEdit('${po.id}')"><div style="font-weight:700;font-size:0.85rem">${po.po_number}</div><div style="font-size:0.73rem;color:var(--muted)">${po.vendor||'—'} · Stage ${currentStage(po)+1}/8 · ${poHasDelay(po)?'⚠ Delayed':poComplete(po)?'✅ Done':'🟡 On Track'}</div></div>`).join(''):'<div style="color:var(--muted);font-size:0.83rem;padding:1rem">No POs yet</div>';
+}
+
+// ════════════════════════════════════════════
+// IMPORT FMS RENDERS
+// ════════════════════════════════════════════
+function renderShipTable(){const b=document.getElementById('shipTableBody');if(!b)return;if(!shipments.length){b.innerHTML=emptyRow(5);return;}b.innerHTML=shipments.map(s=>`<tr>
+  <td style="font-weight:600;color:var(--text)">${s.pi_number||'—'}</td>
+  <td>${s.company?`<span class="badge badge-info">${s.company}</span>`:'—'}</td>
+  <td class="mono">${s.payment_mode==='Direct'?`<span class="badge badge-success">💵 Direct</span>`:(s.payment_mode==='LC'?`<span class="badge badge-purple">🏦 LC</span>`:'—')}</td>
+  <td>${boeB(s.boe)}</td>
+  <td>${fmsAct(s.id)}</td>
+</tr>`).join('');}
+function renderPITable(){const b=document.getElementById('piTableBody');if(!b)return;if(!shipments.length){b.innerHTML=emptyRow(5);return;}b.innerHTML=shipments.map(s=>`<tr><td class="mono">${s.id}</td><td>${s.pi_number||'—'}</td><td class="mono">${s.currency} ${fmt(s.pi_amount)}</td><td><span class="badge badge-info">${s.currency||'—'}</span></td><td>${fmsAct(s.id)}</td></tr>`).join('');}
+function renderLCTable(){const b=document.getElementById('lcTableBody');if(!b)return;if(!shipments.length){b.innerHTML=emptyRow(6);return;}b.innerHTML=shipments.map(s=>`<tr><td class="mono">${s.id}</td><td>${s.lc_number||'—'}</td><td class="mono">${fmt(s.lc_amount)}</td><td>${s.lc_expiry||'—'}</td><td>${ltBadge(s.lc_type)}</td><td>${fmsAct(s.id)}</td></tr>`).join('');}
+function renderTransportTable(){const b=document.getElementById('transportTableBody');if(!b)return;if(!shipments.length){b.innerHTML=emptyRow(7);return;}b.innerHTML=shipments.map(s=>`<tr><td class="mono">${s.id}</td><td>${s.pi_number||'—'}</td><td>${transportBadge(s.transport)}</td><td>${s.origin||'—'}</td><td>${s.destination||'—'}</td><td>${s.eta||'—'}</td><td>${s.expected_delivery?`<span style="color:var(--accent2);font-weight:600">${s.expected_delivery}</span>`:'—'}</td></tr>`).join('');}
+function renderDocTable(){const b=document.getElementById('docTableBody');if(!b)return;if(!shipments.length){b.innerHTML=emptyRow(7);return;}b.innerHTML=shipments.map(s=>`<tr><td class="mono">${s.id}</td><td>${s.inv_number||'—'}</td><td class="mono">${fmt(s.inv_amount)}</td><td>${s.doc_type==='Yes'?'<span class="badge badge-success">✓ Yes</span>':s.doc_type==='No'?'<span class="badge badge-danger">✗ No</span>':'<span class="badge badge-muted">—</span>'}</td><td>${s.copy_type||'—'}</td><td>${s.doc_pdf_name&&s.doc_pdf_data?`<button class="btn btn-outline btn-sm" onclick="viewPDF('${s.id}')">📄</button>`:'—'}</td><td>${fmsAct(s.id)}</td></tr>`).join('');}
+function renderCheckTable(){const b=document.getElementById('checkTableBody');if(!b)return;if(!shipments.length){b.innerHTML=emptyRow(4);return;}b.innerHTML=shipments.map(s=>`<tr><td class="mono">${s.id}</td><td>${s.pi_number||'—'}</td><td>${ynBadge(s.checklist)}</td><td><button class="check-toggle ${s.checklist==='Yes'?'on':''}" onclick="toggleField('${s.id}','checklist','Yes','No')"></button></td></tr>`).join('');}
+function renderBOETable(){const b=document.getElementById('boeTableBody');if(!b)return;if(!shipments.length){b.innerHTML=emptyRow(4);return;}b.innerHTML=shipments.map(s=>`<tr><td class="mono">${s.id}</td><td>${s.pi_number||'—'}</td><td>${boeB(s.boe)}</td><td><button class="check-toggle ${s.boe==='Done'?'on':''}" onclick="toggleField('${s.id}','boe','Done','Pending')"></button></td></tr>`).join('');}
+function renderLinerTable(){const b=document.getElementById('linerTableBody');if(!b)return;if(!shipments.length){b.innerHTML=emptyRow(4);return;}b.innerHTML=shipments.map(s=>`<tr><td class="mono">${s.id}</td><td>${s.liner_date||'—'}</td><td class="mono">${fmt(s.liner_amount)}</td><td>${fmsAct(s.id)}</td></tr>`).join('');}
+function renderDutyTable(){const b=document.getElementById('dutyTableBody');if(!b)return;if(!shipments.length){b.innerHTML=emptyRow(5);return;}b.innerHTML=shipments.map(s=>{const t=(parseFloat(s.duty_with)||0)+(parseFloat(s.duty_without)||0);return`<tr><td class="mono">${s.id}</td><td class="mono" style="color:var(--danger)">${fmt(s.duty_with)}</td><td class="mono" style="color:var(--success)">${fmt(s.duty_without)}</td><td class="mono" style="font-weight:700;color:var(--accent)">${fmt(t)}</td><td>${fmsAct(s.id)}</td></tr>`;}).join('');}
+function renderWBTable(){const b=document.getElementById('wbTableBody');if(!b)return;if(!shipments.length){b.innerHTML=emptyRow(4);return;}b.innerHTML=shipments.map(s=>`<tr><td class="mono">${s.id}</td><td>${s.wb_date||'—'}</td><td class="mono">${fmt(s.wb_amount)}</td><td>${fmsAct(s.id)}</td></tr>`).join('');}
+function renderDelTable(){const b=document.getElementById('delTableBody');if(!b)return;if(!shipments.length){b.innerHTML=emptyRow(5);return;}b.innerHTML=shipments.map(s=>`<tr><td class="mono">${s.id}</td><td>${s.pi_number||'—'}</td><td>${s.delivery==='Yes'&&s.received_date?`<span class="badge badge-success">📅 ${fmtD(s.received_date)}</span>`:s.delivery==='Yes'?'<span class="badge badge-success">Yes</span>':'<span class="badge badge-warning">No</span>'}</td><td>${s.received_date||'—'}</td><td><button class="check-toggle ${s.delivery==='Yes'?'on':''}" onclick="toggleField('${s.id}','delivery','Yes','No')"></button></td></tr>`).join('');}
+function renderQCTable(){const b=document.getElementById('qcTableBody');if(!b)return;if(!shipments.length){b.innerHTML=emptyRow(4);return;}b.innerHTML=shipments.map(s=>`<tr><td class="mono">${s.id}</td><td>${s.qc==='Issue'?'<span class="badge badge-danger">⚠ Issue</span>':'<span class="badge badge-success">✓ Proper</span>'}</td><td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.qc_remark||'—'}</td><td><button class="check-toggle ${s.qc==='All Proper'?'on':''}" onclick="toggleQC('${s.id}')"></button></td></tr>`).join('');}
+
+// ════════════════════════════════════════════
+// LC/BC RENDERS
+// ════════════════════════════════════════════
+function renderLCBCDashboard(){
+  const t=lcbcRecords.length,paid=lcbcRecords.filter(r=>r.pay_status==='Yes').length,unpaid=t-paid,bc=lcbcRecords.filter(r=>r.lc_payment_method==='BC').length,bank=lcbcRecords.filter(r=>r.lc_payment_method==='Bank').length;
+  // Group totals by currency — smart: use correct amount per mode
+  const totByCur={};
+  lcbcRecords.forEach(r=>{
+    const isDirect=r.lc_reg_payment_mode==='Direct';
+    const isBC=!isDirect&&r.lc_payment_method==='BC';
+    const cur=(isDirect?(r.lc_direct_currency||'USD'):(r.lc_currency||'USD')).toUpperCase();
+    const amt=isDirect?(parseFloat(r.lc_direct_amount)||0):isBC?(parseFloat(r.bc_amt)||0):(parseFloat(r.lc_amt)||0);
+    totByCur[cur]=(totByCur[cur]||0)+amt;
+  });
+  const curCards=Object.entries(totByCur).map(([cur,amt])=>
+    `<div class="stat-card"><div class="stat-label">Total (${cur})</div><div class="stat-value" style="font-size:1rem;color:var(--accent2)">${cur} ${amt.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}</div></div>`
+  ).join('');
+  document.getElementById('lcbcStats').innerHTML=
+    `<div class="stat-card"><div class="stat-label">Total Records</div><div class="stat-value accent">${t}</div></div>`+
+    `<div class="stat-card"><div class="stat-label">Paid</div><div class="stat-value success">${paid}</div></div>`+
+    `<div class="stat-card"><div class="stat-label">Unpaid</div><div class="stat-value warning">${unpaid}</div></div>`+
+    `<div class="stat-card"><div class="stat-label">Via BC</div><div class="stat-value" style="color:#7c3aed">${bc}</div></div>`+
+    `<div class="stat-card"><div class="stat-label">Via Bank</div><div class="stat-value accent">${bank}</div></div>`+
+    (curCards||`<div class="stat-card"><div class="stat-label">Total Value</div><div class="stat-value" style="font-size:1rem">—</div></div>`);
+
+  const rc=lcbcRecords.slice(0,6);
+  if(!rc.length){document.getElementById('lcbcCards').innerHTML='<div style="text-align:center;padding:3rem;color:var(--muted)">🏦 No LC/BC records yet</div>';return;}
+
+  document.getElementById('lcbcCards').innerHTML=rc.map(r=>{
+    const isDirect=r.lc_reg_payment_mode==='Direct';
+    const isBC=!isDirect&&r.lc_payment_method==='BC';
+
+    // Smart fields based on mode
+    let refLabel, refVal, amtLabel, amtVal, dateLabel, dateVal, extraLabel, extraVal;
+
+    if(isDirect){
+      refLabel='Buyer'; refVal=r.lc_direct_buyer||'—';
+      amtLabel='Amount'; amtVal=`<span style="font-family:'DM Mono',monospace">${r.lc_direct_currency||'USD'} ${fmt(r.lc_direct_amount)}</span>`;
+      dateLabel='Payment Date'; dateVal=r.lc_direct_date||'—';
+      extraLabel='Seller'; extraVal=r.lc_direct_seller||'—';
+    } else if(isBC){
+      refLabel='BC Number'; refVal=r.bc_num||'—';
+      amtLabel='BC Amount'; amtVal=`<span style="font-family:'DM Mono',monospace">${r.lc_currency||'USD'} ${fmt(r.bc_amt)}</span>`;
+      dateLabel='BC Due Date'; dateVal=r.bc_due_date||'—';
+      extraLabel='LC Number'; extraVal=r.lc_num||'—';
+    } else {
+      refLabel='LC Number'; refVal=r.lc_num||'—';
+      amtLabel='LC Amount'; amtVal=`<span style="font-family:'DM Mono',monospace">${r.lc_currency||'USD'} ${fmt(r.lc_amt)}</span>`;
+      dateLabel='LC Due Date'; dateVal=r.lc_due_date||'—';
+      extraLabel='LC Type'; extraVal=ltBadge(r.lc_type);
+    }
+
+    const modeBadgeHtml=isDirect
+      ?`<span class="badge badge-success">💵 Direct</span>`
+      :(isBC?`<span class="badge badge-purple">🔷 BC</span>`:`<span class="badge badge-info">🏦 LC</span>`);
+
+    return`<div class="po-card ${r.pay_status==='Yes'?'complete':'ontrack'}" onclick="openLCBCEdit('${r.id}')">
+      <div class="po-card-head"><div class="po-card-ref">${r.lc_company||r.id}</div>${modeBadgeHtml}</div>
+      <div class="po-card-meta">
+        <div class="po-field"><div class="po-field-label">${refLabel}</div><span style="font-weight:600">${refVal}</span></div>
+        <div class="po-field"><div class="po-field-label">${amtLabel}</div>${amtVal}</div>
+        <div class="po-field"><div class="po-field-label">${dateLabel}</div><span style="font-family:'DM Mono',monospace;font-size:0.78rem">${dateVal}</span></div>
+        <div class="po-field"><div class="po-field-label">${extraLabel}</div>${extraVal}</div>
+        <div class="po-field"><div class="po-field-label">Paid</div>${r.pay_status==='Yes'?'<span class="badge badge-success">✓ Yes</span>':'<span class="badge badge-warning">⏳ No</span>'}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function renderLCBCLcTable(){
+  const b=document.getElementById('lcbcLcBody');if(!b)return;
+  if(!lcbcRecords.length){b.innerHTML=emptyRow(7);return;}
+
+  // Get due date for sorting
+  const getDue=r=>{
+    const isDirect=r.lc_reg_payment_mode==='Direct';
+    const isBC=!isDirect&&r.lc_payment_method==='BC';
+    return isDirect?(r.lc_direct_date||''):(isBC?(r.bc_due_date||''):(r.lc_due_date||''));
+  };
+
+  // Split: pending first (sorted date asc — earliest due first), paid at bottom (sorted date asc)
+  const pending=[...lcbcRecords].filter(r=>r.pay_status!=='Yes').sort((a,b)=>{const da=getDue(a),db=getDue(b);if(!da&&!db)return 0;if(!da)return 1;if(!db)return -1;return da.localeCompare(db);});
+  const paid=[...lcbcRecords].filter(r=>r.pay_status==='Yes').sort((a,b)=>{const da=getDue(a),db=getDue(b);if(!da&&!db)return 0;if(!da)return 1;if(!db)return -1;return da.localeCompare(db);});
+  const sorted=[...pending,...paid];
+
+  // Currency totals
+  const totByCur={};
+  lcbcRecords.forEach(r=>{
+    const isDirect=r.lc_reg_payment_mode==='Direct';
+    const cur=(isDirect?(r.lc_direct_currency||'USD'):(r.lc_currency||'USD')).toUpperCase();
+    const isBC=!isDirect&&r.lc_payment_method==='BC';
+    const amt=isDirect?(parseFloat(r.lc_direct_amount)||0):isBC?(parseFloat(r.bc_amt)||0):(parseFloat(r.lc_amt)||0);
+    totByCur[cur]=(totByCur[cur]||0)+amt;
+  });
+
+  const makeRow=r=>{
+    const isDirect=r.lc_reg_payment_mode==='Direct';
+    const isBC=!isDirect&&r.lc_payment_method==='BC';
+    const isPaid=r.pay_status==='Yes';
+    const modeBadge=isDirect?`<span class="badge badge-success">💵 Direct</span>`:`<span class="badge badge-purple">🏦 LC</span>`;
+    const subBadge=!isDirect&&isBC?`<span class="badge badge-purple" style="margin-left:4px;font-size:0.6rem">BC</span>`:'';
+    const cur=isDirect?(r.lc_direct_currency||'USD'):(r.lc_currency||'USD');
+    const amt=isDirect?fmt(r.lc_direct_amount):isBC?fmt(r.bc_amt):fmt(r.lc_amt);
+    const due=getDue(r)||'—';
+    const numLabel=isDirect?(r.lc_direct_remark||'Direct Payment'):(isBC?(r.bc_num||r.lc_num||'—'):(r.lc_num||'—'));
+    return`<tr style="${isPaid?'opacity:0.6;background:rgba(34,201,146,0.03)':''}">
+      <td>${r.lc_company?`<span class="badge badge-info">${r.lc_company}</span>`:'—'}</td>
+      <td>${modeBadge}${subBadge}</td>
+      <td class="mono" style="font-weight:600">${numLabel}</td>
+      <td class="mono"><span class="badge badge-muted" style="margin-right:4px;font-size:0.62rem">${cur}</span>${amt}</td>
+      <td>${due}</td>
+      <td>${isPaid?'<span class="badge badge-success">✓ Paid</span>':'<span class="badge badge-warning">⏳ Pending</span>'}</td>
+      <td>${lcbcAct(r.id)}</td>
+    </tr>`;
+  };
+
+  // Separator row between pending and paid sections
+  const separator=paid.length&&pending.length?`<tr style="background:rgba(34,201,146,0.08);border-top:2px dashed rgba(34,201,146,0.3);border-bottom:2px dashed rgba(34,201,146,0.3);">
+    <td colspan="7" style="padding:0.4rem 0.9rem;font-size:0.68rem;font-family:'DM Mono',monospace;color:var(--success);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">✓ COMPLETED PAYMENTS BELOW</td>
+  </tr>`:''
+
+  b.innerHTML=
+    pending.map(makeRow).join('')+
+    separator+
+    paid.map(makeRow).join('')+
+    `<tr style="background:rgba(91,110,245,0.07);border-top:2px solid var(--border);">
+      <td colspan="3" style="padding:0.65rem 0.9rem;font-size:0.68rem;font-family:'DM Mono',monospace;color:var(--accent2);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">TOTALS BY CURRENCY</td>
+      <td colspan="4" style="padding:0.65rem 0.9rem;">${Object.entries(totByCur).map(([cur,amt])=>`<span style="display:inline-flex;align-items:center;gap:0.3rem;margin-right:1.2rem;font-family:'DM Mono',monospace;font-size:0.78rem;"><span class="badge badge-info">${cur}</span><strong>${amt.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}</strong></span>`).join('')||'—'}</td>
+    </tr>`;
+}
+function renderLCBCInvTable(){const b=document.getElementById('lcbcInvBody');if(!b)return;if(!lcbcRecords.length){b.innerHTML=emptyRow(5);return;}b.innerHTML=lcbcRecords.map(r=>`<tr><td class="mono">${r.id}</td><td>${r.inv_num||'—'}</td><td class="mono">${fmt(r.inv_amt)}</td><td>${r.inv_tenure||'—'}</td><td>${lcbcAct(r.id)}</td></tr>`).join('');}
+function renderLCBCPayTable(){const b=document.getElementById('lcbcPayBody');if(!b)return;if(!lcbcRecords.length){b.innerHTML=emptyRow(6);return;}b.innerHTML=lcbcRecords.map(r=>`<tr><td class="mono">${r.id}</td><td class="mono">${r.lc_num||'—'}</td><td>${r.lc_company?`<span class="badge badge-info">${r.lc_company}</span>`:'—'}</td><td>${r.lc_due_date||'—'}</td><td class="mono" style="font-weight:700;color:var(--accent)">${fmt(r.lc_pay_amount)}</td><td>${pmBadge(r.lc_payment_method)}</td><td>${lcbcAct(r.id)}</td></tr>`).join('');}
+function renderLCBCBcTable(){const b=document.getElementById('lcbcBcBody');if(!b)return;const bc=lcbcRecords.filter(r=>r.lc_payment_method==='BC');if(!bc.length){b.innerHTML=`<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--muted)">🔷 No BC records — set Payment Method to BC to see records here</td></tr>`;return;}b.innerHTML=bc.map(r=>`<tr><td class="mono">${r.id}</td><td class="mono">${r.lc_num||'—'}</td><td class="mono">${r.bc_num||'—'}</td><td class="mono">${fmt(r.bc_amt)}</td><td>${r.bc_due_date||'—'}</td><td>${lcbcAct(r.id)}</td></tr>`).join('');}
+function renderLCBCStatusTable(){const b=document.getElementById('lcbcStatusBody');if(!b)return;if(!lcbcRecords.length){b.innerHTML=emptyRow(5);return;}b.innerHTML=lcbcRecords.map(r=>`<tr><td class="mono">${r.id}</td><td class="mono">${r.lc_num||'—'}</td><td>${pmBadge(r.lc_payment_method)}</td><td>${r.pay_status==='Yes'?'<span class="badge badge-success">✓ Paid</span>':'<span class="badge badge-warning">⏳ Pending</span>'}</td><td><button class="check-toggle ${r.pay_status==='Yes'?'on':''}" onclick="toggleLCBCPay('${r.id}')"></button></td></tr>`).join('');}
+
+// ════════════════════════════════════════════
+// ACTIVITY LOG RENDERS
+// ════════════════════════════════════════════
+function renderActivityLog(){
+  const b=document.getElementById('activityLogBody');if(!b)return;
+  const ft=document.getElementById('logFilterType')?.value||'';
+  const sq=document.querySelector('#page-activitylog .search-input')?.value?.toLowerCase()||'';
+  let logs=activityLog;
+  if(ft)logs=logs.filter(l=>l.type===ft);
+  if(sq)logs=logs.filter(l=>(l.user||'').toLowerCase().includes(sq)||(l.refId||'').toLowerCase().includes(sq));
+  renderLogEntries(b,logs);
+}
+function renderLCBCLog(){
+  const b=document.getElementById('lcbcLogBody');if(!b)return;
+  const ft=document.getElementById('lcbcLogFilter')?.value||'';
+  const sq=document.querySelector('#page-lcbc_log .search-input')?.value?.toLowerCase()||'';
+  let logs=lcbcLog;
+  if(ft)logs=logs.filter(l=>l.type===ft);
+  if(sq)logs=logs.filter(l=>(l.user||'').toLowerCase().includes(sq)||(l.refId||'').toLowerCase().includes(sq));
+  renderLogEntries(b,logs);
+}
+function renderLogEntries(container,logs){
+  if(!logs.length){container.innerHTML='<div style="text-align:center;padding:3rem;color:var(--muted)">📝 No activity yet</div>';return;}
+  const icons={create:'➕',edit:'✏️',delete:'🗑️'},labels={create:'Created',edit:'Edited',delete:'Deleted'};
+  container.innerHTML=logs.map(l=>`<div class="log-entry"><div class="log-icon ${l.type}">${icons[l.type]}</div><div class="log-body"><div class="log-action"><span class="badge ${l.type==='create'?'badge-success':l.type==='edit'?'badge-info':'badge-danger'}">${labels[l.type]}</span> &nbsp;<strong>${l.refId||'—'}</strong></div><div class="log-meta"><span class="log-user">👤 ${l.user}</span> &nbsp;🕐 ${fmtDate(l.timestamp)}${l.detail?` · ${l.detail}`:''}</div></div></div>`).join('');
+}
+function clearLogStore(key,bodyId,arr){
+  if(!confirm('Clear all logs?'))return;
+  if(key==='fms_activity_log'){activityLog=[];saveLogStore('fms_activity_log',activityLog);renderActivityLog();}
+  else if(key==='lcbc_activity_log'){lcbcLog=[];saveLogStore('lcbc_activity_log',lcbcLog);renderLCBCLog();}
+  else if(key==='po_activity_log'){poLog=[];saveLogStore('po_activity_log',poLog);renderPOLog();}
+  notify('Log cleared','warning');
+}
+
+// ════════════════════════════════════════════
+// SEARCH / FILTER
+// ════════════════════════════════════════════
+function filterTable(inp,tId){const q=inp.value.toLowerCase();document.querySelectorAll(`#${tId} tbody tr`).forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(q)?'':'none';});}
+
+// ════════════════════════════════════════════
+// EXPORT CSV
+// ════════════════════════════════════════════
+function exportCSV(){
+  const h=['Company','PI Number','CE Number','PI Amount','Currency','LC Number','Duty Amount','Delivery Status'];
+  const rows=shipments.map(s=>{
+    const dutyAmt=(parseFloat(s.duty_with)||0)+(parseFloat(s.duty_without)||0);
+    const delivStatus=s.delivery==='Yes'?(s.received_date||'Yes'):'No';
+    return[s.company||'',s.pi_number||'',s.ce_number||'',s.pi_amount||'',s.currency||'',s.lc_number||'',dutyAmt||'',delivStatus];
+  });
+  const csv=[h,...rows].map(r=>r.map(c=>`"${c||''}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='ImportFMS_'+new Date().toISOString().slice(0,10)+'.csv';a.click();notify('CSV exported!');
+}
+function exportPOCSV(){
+  const h=['PO_Number','Vendor','Qty','Location','Lead_Time','PO_Date',...STAGES.flatMap((s,i)=>[`S${i+1}_Planned`,`S${i+1}_Actual`,`S${i+1}_Status`,`S${i+1}_Delay`])];
+  const rows=poRecords.map(po=>[po.po_number,po.vendor,po.qty,po.location,po.lead_time,po.gen_planned,...po.stages.flatMap(s=>[s.planned,s.actual,s.status,s.delay])]);
+  const csv=[h,...rows].map(r=>r.map(c=>`"${c||''}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='PurchaseFMS_'+new Date().toISOString().slice(0,10)+'.csv';a.click();notify('PO CSV exported!');
+}
+
+// ════════════════════════════════════════════
+// GOOGLE SHEETS
+// ════════════════════════════════════════════
+function openSyncModal(){updateSheetStatusLabels();openModal('syncModal');}
+function switchSheetTab(n){
+  [1,2,3].forEach(i=>{
+    const t=document.getElementById(`sheetTab${i}`),b=document.getElementById(`stab${i}`);
+    if(!t||!b)return;
+    t.style.display=i===n?'block':'none';
+    const colors={1:['var(--accent2)','#fff'],2:['#7c3aed','#fff'],3:['#22c992','#fff']};
+    b.style.background=i===n?colors[i][0]:'var(--surface2)';b.style.color=i===n?colors[i][1]:'var(--muted)';b.style.borderColor=i===n?colors[i][0]:'var(--border)';
+  });
+}
+function updateSheetStatusLabels(){
+  const f=document.getElementById('fmsSheetStatus'),l=document.getElementById('lcbcSheetStatus'),p=document.getElementById('poSheetStatus');
+  if(f){f.textContent=sheetConfig?'⬤ '+sheetConfig.name:'⬤ Not connected';f.style.color=sheetConfig?'var(--success)':'var(--muted)';}
+  if(l){l.textContent=lcbcSheetConfig?'⬤ '+lcbcSheetConfig.name:'⬤ Not connected';l.style.color=lcbcSheetConfig?'#7c3aed':'var(--muted)';}
+  if(p){p.textContent=poSheetConfig?'⬤ '+poSheetConfig.name:'⬤ Not connected';p.style.color=poSheetConfig?'#22c992':'var(--muted)';}
+  if(sheetConfig){document.getElementById('sheet_url').value=sheetConfig.url;document.getElementById('sheet_name').value=sheetConfig.name;}
+  if(lcbcSheetConfig){document.getElementById('lcbc_sheet_url').value=lcbcSheetConfig.url;document.getElementById('lcbc_sheet_name').value=lcbcSheetConfig.name;}
+  if(poSheetConfig){document.getElementById('po_sheet_url').value=poSheetConfig.url;document.getElementById('po_sheet_name').value=poSheetConfig.name;}
+}
+function connectSheet(type){
+  const urlId={fms:'sheet_url',lcbc:'lcbc_sheet_url',po:'po_sheet_url'};
+  const nameId={fms:'sheet_name',lcbc:'lcbc_sheet_name',po:'po_sheet_name'};
+  const url=document.getElementById(urlId[type])?.value.trim();
+  const name=document.getElementById(nameId[type])?.value.trim();
+  if(!url){notify('Enter the Web App URL','danger');return;}
+  const cfg={url,name};
+  if(type==='fms'){sheetConfig=cfg;localStorage.setItem('fms_sheet',JSON.stringify(cfg));syncFMSSheet(true);}
+  else if(type==='lcbc'){lcbcSheetConfig=cfg;localStorage.setItem('lcbc_sheet',JSON.stringify(cfg));syncLCBCSheet(true);}
+  else{poSheetConfig=cfg;localStorage.setItem('po_sheet',JSON.stringify(cfg));syncPOSheet(true);}
+  updateSyncBar();updateSheetStatusLabels();notify(`${type.toUpperCase()} sheet connected!`);
+}
+function disconnectSheet(type){
+  if(type==='fms'){sheetConfig=null;localStorage.removeItem('fms_sheet');}
+  else if(type==='lcbc'){lcbcSheetConfig=null;localStorage.removeItem('lcbc_sheet');}
+  else{poSheetConfig=null;localStorage.removeItem('po_sheet');}
+  updateSyncBar();updateSheetStatusLabels();notify('Disconnected','warning');
+}
+function updateSyncBar(){
+  const any=sheetConfig||lcbcSheetConfig||poSheetConfig;
+  document.getElementById('syncBar').style.display=any?'flex':'none';
+  if(any){const parts=[];if(sheetConfig)parts.push('FMS:'+sheetConfig.name);if(lcbcSheetConfig)parts.push('LC/BC:'+lcbcSheetConfig.name);if(poSheetConfig)parts.push('PO:'+poSheetConfig.name);document.getElementById('sheetUrlDisplay').value=parts.join(' | ');document.getElementById('sync-status').innerHTML='⬤ SYNCED';document.getElementById('sync-status').style.color='var(--success)';}
+  else{document.getElementById('sync-status').innerHTML='⬤ LOCAL';document.getElementById('sync-status').style.color='var(--muted)';}
+}
+async function postToSheet(cfg,rows){if(!cfg)return;try{await fetch(cfg.url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({rows,sheet:cfg.name})});}catch(e){}}
+async function syncFMSSheet(s=false){const h=['ID','PI_No','PI_Amount','Currency','LC_No','BOE','Delivery','QC'];const rows=[h,...shipments.map(x=>[x.id,x.pi_number,x.pi_amount,x.currency,x.lc_number,x.boe,x.delivery,x.qc])];await postToSheet(sheetConfig,rows);if(!s)notify('FMS synced!');}
+async function syncLCBCSheet(s=false){const h=['ID','Company','Payment_Mode','LC_Open_Date','LC_Number','LC_Amount','Currency','LC_Expiry','LC_Type','Seller','Buyer','Direct_Date','Direct_Amount','Direct_Currency','Direct_Buyer','Direct_Seller','Invoice_No','Invoice_Amount','Tenure','Due_Date','LC_Pay_Amount','Payment_Via','BC_Number','BC_Amount','BC_Due_Date','Payment_Status','Remind_Email','Remind_Days_Before'];const rows=[h,...lcbcRecords.map(r=>[r.id,r.lc_company,r.lc_reg_payment_mode,r.lc_open_date,r.lc_num,r.lc_amt,r.lc_currency,r.lc_expiry,r.lc_type,r.lc_seller,r.lc_buyer,r.lc_direct_date,r.lc_direct_amount,r.lc_direct_currency,r.lc_direct_buyer,r.lc_direct_seller,r.inv_num,r.inv_amt,r.inv_tenure,r.lc_due_date||r.bc_due_date||r.lc_direct_date,r.lc_pay_amount,r.lc_payment_method,r.bc_num,r.bc_amt,r.bc_due_date,r.pay_status,r.lc_remind_email,r.lc_remind_days||'3'])];await postToSheet(lcbcSheetConfig,rows);if(!s)notify('LC/BC synced!');}
+async function syncPOSheet(s=false){
+  const h=['PO_Number','Vendor','Qty','Location','Lead_Time','PO_Date',...STAGES.flatMap((st,i)=>[`S${i+1}_${st.name.replace(/ /g,'_')}_Planned`,`S${i+1}_Actual`,`S${i+1}_Status`,`S${i+1}_Delay`])];
+  const rows=[h,...poRecords.map(po=>[po.po_number,po.vendor,po.qty,po.location,po.lead_time,po.gen_planned,...po.stages.flatMap(s=>[s.planned,s.actual,s.status,s.delay])])];
+  await postToSheet(poSheetConfig,rows);if(!s)notify('Purchase FMS synced!');
+}
+
+function syncAll(){syncFMSSheet();syncLCBCSheet();syncPOSheet();}
+
+// ════════════════════════════════════════════
+// PDF
+// ════════════════════════════════════════════
+function handlePDFUpload(input){const f=input.files[0];if(!f)return;if(f.type!=='application/pdf'){notify('PDF only','danger');input.value='';return;}if(f.size>5*1024*1024){notify('Max 5MB','danger');input.value='';return;}const r=new FileReader();r.onload=e=>{window._currentPDFData=e.target.result;window._currentPDFName=f.name;document.getElementById('f_doc_pdf_name').textContent=f.name;document.getElementById('f_doc_pdf_preview').style.display='flex';};r.readAsDataURL(f);}
+function clearPDF(){window._currentPDFData=null;window._currentPDFName=null;const i=document.getElementById('f_doc_pdf');if(i)i.value='';document.getElementById('f_doc_pdf_preview').style.display='none';}
+function viewPDF(id){const s=shipments.find(x=>x.id===id);if(!s||!s.doc_pdf_data)return;const w=window.open();w.document.write(`<iframe src="${s.doc_pdf_data}" style="width:100%;height:100vh;border:none"></iframe>`);}
+
+// ════════════════════════════════════════════
+// NOTIFICATION
+// ════════════════════════════════════════════
+function notify(msg,type='success'){const n=document.getElementById('notif');n.textContent=msg;n.style.borderLeftColor=type==='danger'?'var(--danger)':type==='warning'?'var(--warning)':'var(--success)';n.classList.add('show');clearTimeout(window._nt);window._nt=setTimeout(()=>n.classList.remove('show'),3000);}
+
+// ════════════════════════════════════════════
+// IMPORT FMS — STAGE LOCK & TIMELINE
+// ════════════════════════════════════════════
+const FMS_STAGES = ['docs','checklist','boe','linduty'];
+const FMS_STAGE_DAYS = {docs:2, checklist:3, boe:10, linduty:4};
+// Stage order: lc(30) -> transport -> docs(2) -> checklist(3) -> boe(10) -> linduty(4)
+// Reference: lc_start_date for lc, then docs starts after transport, etc.
+window._currentStageDones = {};
+
+function resetStageDones(){
+  window._currentStageDones = {};
+  FMS_STAGES.forEach(sk=>{
+    const btn=document.getElementById(`stage_${sk}_btn`);
+    const statusEl=document.getElementById(`stage_${sk}_status`);
+    const reasonBox=document.getElementById(`stage_${sk}_reason`);
+    if(btn){btn.textContent='✓ Mark Done';btn.classList.remove('done');btn.onclick=()=>markStageDone(sk);}
+    if(statusEl)statusEl.textContent='';
+    if(reasonBox)reasonBox.style.display='none';
+  });
+}
+
+function calcStageDeadlines(){
+  const lcStart=document.getElementById('f_lc_start_date')?.value;
+  // Stage deadlines based on lc_start_date
+  // docs: lc_start + 30 + 0 = day after LC (assume docs received from transport, we use lc_start+32 as proxy)
+  // Actually per user spec: LC=30days, Docs=2days, Checklist=3days, BOE=10days, Liner+Duty=4days
+  const addD=(dateStr,d)=>{if(!dateStr)return null;const dt=new Date(dateStr);dt.setDate(dt.getDate()+parseInt(d));return dt;};
+  const fmtDeadline=(dt)=>{if(!dt)return null;return dt.toISOString().split('T')[0];};
+  const today=new Date(); today.setHours(0,0,0,0);
+
+  const deadlines={
+    docs: lcStart?addD(lcStart,32):null,   // after LC (30d) + 2d for docs
+    checklist: lcStart?addD(lcStart,35):null, // +3 after docs
+    boe: lcStart?addD(lcStart,45):null,    // +10 after checklist
+    linduty: lcStart?addD(lcStart,49):null // +4 after boe
+  };
+
+  FMS_STAGES.forEach(sk=>{
+    const deadlineEl=document.getElementById(`stage_${sk}_deadline`);
+    const sd=window._currentStageDones;
+    if(deadlineEl&&deadlines[sk]){
+      const dl=deadlines[sk];
+      const isDone=!!(sd&&sd[sk]);
+      const isOverdue=!isDone&&dl<today;
+      deadlineEl.className='stage-deadline'+(isOverdue?' overdue':isDone?' done':'');
+      deadlineEl.textContent=isDone?'✅ Completed on '+fmtD(sd[sk].date):`📅 Deadline: ${fmtD(fmtDeadline(dl))}${isOverdue?' ⚠ OVERDUE':''}`;
+    }
+  });
+  updateStageBlocking();
+}
+
+function updateStageBlocking(){
+  const sd=window._currentStageDones||{};
+  // docs is first stage — always editable
+  // checklist requires docs done
+  // boe requires checklist done
+  // linduty requires boe done
+  const order=['docs','checklist','boe','linduty'];
+  order.forEach((sk,idx)=>{
+    const bar=document.getElementById(`stage_${sk}_bar`);
+    const btn=document.getElementById(`stage_${sk}_btn`);
+    if(!bar||!btn)return;
+    const prevDone=idx===0||!!(sd[order[idx-1]]);
+    if(!prevDone){
+      // Lock
+      btn.disabled=true;btn.style.opacity='0.4';btn.style.cursor='not-allowed';
+      btn.title='Complete previous step first';
+    }else{
+      btn.disabled=false;btn.style.opacity='';btn.style.cursor='';btn.title='';
+    }
+  });
+}
+
+function markStageDone(sk){
+  const today=new Date();today.setHours(0,0,0,0);
+  const sd=window._currentStageDones;
+  // Check if overdue — require reason
+  const deadlineEl=document.getElementById(`stage_${sk}_deadline`);
+  const isOverdue=deadlineEl?.classList.contains('overdue');
+  if(isOverdue){
+    const reasonBox=document.getElementById(`stage_${sk}_reason`);
+    const reasonTxt=document.getElementById(`stage_${sk}_reason_txt`);
+    if(reasonBox)reasonBox.style.display='block';
+    if(reasonTxt&&!reasonTxt.value.trim()){notify('Please enter reason for delay!','danger');return;}
+    if(!sd[sk]){
+      sd[sk]={date:today.toISOString().split('T')[0],reason:reasonTxt?.value.trim()||''};
+    }
+  } else {
+    if(!sd[sk]) sd[sk]={date:today.toISOString().split('T')[0],reason:''};
+  }
+  const btn=document.getElementById(`stage_${sk}_btn`);
+  const statusEl=document.getElementById(`stage_${sk}_status`);
+  if(btn){btn.textContent='✅ Done';btn.classList.add('done');btn.onclick=null;}
+  if(statusEl)statusEl.textContent='Completed: '+fmtD(sd[sk].date);
+  calcStageDeadlines();
+  notify('Stage marked done!');
+}
+
+// BC Register — pending due dates in sequence
+function renderLCBCBcTable(){
+  const b=document.getElementById('lcbcBcBody');if(!b)return;
+  let bc=lcbcRecords.filter(r=>r.lc_payment_method==='BC');
+  // Sort by bc_due_date ascending (pending first)
+  const sfEl=document.getElementById('bcStatusFilter');
+  const sf=sfEl?sfEl.value:'';
+  if(sf==='pending') bc=bc.filter(r=>r.pay_status!=='Yes');
+  else if(sf==='paid') bc=bc.filter(r=>r.pay_status==='Yes');
+  bc=bc.sort((a,b)=>{ if(!a.bc_due_date)return 1; if(!b.bc_due_date)return -1; return new Date(a.bc_due_date)-new Date(b.bc_due_date); });
+  if(!bc.length){b.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--muted)">🔷 No BC records</td></tr>`;return;}
+  const today=new Date();today.setHours(0,0,0,0);
+  b.innerHTML=bc.map(r=>{
+    const due=r.bc_due_date?new Date(r.bc_due_date):null;
+    const overdue=due&&due<today&&r.pay_status!=='Yes';
+    return`<tr style="${overdue?'background:rgba(244,63,94,0.04)':''}"><td class="mono">${r.id}</td><td class="mono">${r.lc_num||'—'}</td><td class="mono">${r.bc_num||'—'}</td><td class="mono">${fmt(r.bc_amt)}</td><td style="${overdue?'color:var(--danger);font-weight:700':''}">
+      ${r.bc_due_date||'—'}${overdue?' ⚠':''}</td>
+      <td>${r.pay_status==='Yes'?'<span class="badge badge-success">✓ Paid</span>':'<span class="badge badge-warning">Pending</span>'}</td>
+      <td>${lcbcAct(r.id)}</td></tr>`;
+  }).join('');
+}
+
+// LC/BC CSV export
+function exportLCRegisterCSV(){
+  const h=['Company','Payment Mode','Reference / Number','Currency','Amount','Date','Paid Status'];
+  const rows=lcbcRecords.map(r=>{
+    const isDirect=r.lc_reg_payment_mode==='Direct';
+    const isBC=!isDirect&&r.lc_payment_method==='BC';
+    const mode=isDirect?'Direct Payment':'LC';
+    const ref=isDirect?(r.lc_direct_buyer||r.lc_direct_seller||'Direct Payment'):(isBC?(r.bc_num||r.lc_num||''):(r.lc_num||''));
+    const cur=isDirect?(r.lc_direct_currency||'USD'):(r.lc_currency||'USD');
+    const amt=isDirect?(r.lc_direct_amount||''):(isBC?(r.bc_amt||''):(r.lc_amt||''));
+    const date=isDirect?(r.lc_direct_date||''):(isBC?(r.bc_due_date||''):(r.lc_due_date||''));
+    const status=r.pay_status==='Yes'?'Paid':'Pending';
+    return[r.lc_company||'',mode,ref,cur,amt,date,status];
+  });
+  const csv=[h,...rows].map(r=>r.map(c=>`"${c||''}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='LC_Register_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+  notify('LC Register CSV exported!');
+}
+function exportLCBCCSV(){
+  const h=['REF#','Company','LC Number','BC Number','BC Amount','BC Due Date','Payment Status'];
+  const bc=lcbcRecords.filter(r=>r.lc_payment_method==='BC');
+  const rows=bc.map(r=>[r.id,r.lc_company||'',r.lc_num||'',r.bc_num||'',r.bc_amt||'',r.bc_due_date||'',r.pay_status||'']);
+  const csv=[h,...rows].map(r=>r.map(c=>`"${c||''}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='LCBC_Register_'+new Date().toISOString().slice(0,10)+'.csv';a.click();notify('LC/BC CSV exported!');
+}
+
+
+
+// ════════════════════════════════════════════
+// DOWNLOAD WITH DATA EMBEDDED
+// ════════════════════════════════════════════
+function downloadWithData(){
+  // Collect all data from localStorage
+  const dataToEmbed = {
+    fms_shipments:    localStorage.getItem('fms_shipments')    || '[]',
+    lcbc_records:     localStorage.getItem('lcbc_records')     || '[]',
+    po_records:       localStorage.getItem('po_records')       || '[]',
+    fms_activity:     localStorage.getItem('fms_activity')     || '[]',
+    lcbc_activity:    localStorage.getItem('lcbc_activity')    || '[]',
+    po_activity:      localStorage.getItem('po_activity')      || '[]',
+    fms_sheet:        localStorage.getItem('fms_sheet')        || 'null',
+    lcbc_sheet:       localStorage.getItem('lcbc_sheet')       || 'null',
+    po_sheet:         localStorage.getItem('po_sheet')         || 'null',
+    reminder_email:   localStorage.getItem('reminder_email')   || '',
+    reminder_days:    localStorage.getItem('reminder_days')    || '3',
+  };
+
+  // Get current HTML
+  const xhr = new XMLHttpRequest();
+  xhr.open('GET', window.location.href, false);
+  try { xhr.send(); } catch(e) {}
+
+  let html = xhr.responseText || document.documentElement.outerHTML;
+
+  // Inject data loader script just before </body>
+  const dataScript = `
+<script>
+// ── EMBEDDED DATA ──────────────────────────
+(function(){
+  const d = ${JSON.stringify(dataToEmbed)};
+  Object.keys(d).forEach(k => { if(d[k] && d[k] !== 'null') localStorage.setItem(k, d[k]); });
+  console.log('✅ Embedded data loaded');
+})();
+<\/script>`;
+
+  html = html.replace('</body>', dataScript + '\n</body>');
+
+  // Download
+  const blob = new Blob([html], {type: 'text/html;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'FMS_Portal_with_data.html';
+  a.click();
+  notify('✅ Downloaded! Send this file to your sir via WhatsApp or Email');
+}
+
+// ════════════════════════════════════════════
+// REMINDER SYSTEM
+// ════════════════════════════════════════════
+let reminderEmail = localStorage.getItem('reminder_email') || '';
+let reminderDays  = parseInt(localStorage.getItem('reminder_days') || '3');
+
+function openReminderSettings(){
+  document.getElementById('reminder_email').value = reminderEmail;
+  document.getElementById('reminder_days').value  = reminderDays;
+  openModal('reminderSettingsModal');
+}
+function saveReminderSettings(){
+  reminderEmail = document.getElementById('reminder_email').value.trim();
+  reminderDays  = parseInt(document.getElementById('reminder_days').value);
+  localStorage.setItem('reminder_email', reminderEmail);
+  localStorage.setItem('reminder_days',  reminderDays);
+  closeModal('reminderSettingsModal');
+  notify('Reminder settings saved!');
+  checkReminders(); // re-check bell
+}
+
+function getDueRecords(){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const ahead = new Date(today); ahead.setDate(today.getDate() + reminderDays);
+  const results = [];
+  lcbcRecords.forEach(r => {
+    if(r.pay_status === 'Yes') return; // already paid, skip
+    const isBC  = r.lc_payment_method === 'BC';
+    const dueStr = isBC ? r.bc_due_date : r.lc_due_date;
+    if(!dueStr) return;
+    const due = new Date(dueStr); due.setHours(0,0,0,0);
+    if(due >= today && due <= ahead){
+      const daysLeft = Math.round((due - today)/(1000*60*60*24));
+      results.push({
+        id:       r.id,
+        company:  r.lc_company || '—',
+        num:      isBC ? (r.bc_num || r.lc_num || '—') : (r.lc_num || '—'),
+        type:     isBC ? 'BC' : 'LC',
+        currency: r.lc_currency || 'USD',
+        amount:   isBC ? r.bc_amt : r.lc_pay_amount || r.lc_amt,
+        dueDate:  dueStr,
+        dueFmt:   fmtD(dueStr),
+        daysLeft: daysLeft,
+        isOverdue: false,
+      });
+    } else if(due < today){
+      results.push({
+        id: r.id, company: r.lc_company||'—',
+        num: isBC?(r.bc_num||r.lc_num||'—'):(r.lc_num||'—'),
+        type: isBC?'BC':'LC', currency: r.lc_currency||'USD',
+        amount: isBC?r.bc_amt:r.lc_pay_amount||r.lc_amt,
+        dueDate: dueStr, dueFmt: fmtD(dueStr),
+        daysLeft: Math.round((due-today)/(1000*60*60*24)),
+        isOverdue: true,
+      });
+    }
+  });
+  // Sort: overdue first, then by days left
+  results.sort((a,b) => a.daysLeft - b.daysLeft);
+  return results;
+}
+
+function checkReminders(){
+  const due = getDueRecords();
+  const bell = document.getElementById('reminderBell');
+  const cnt  = document.getElementById('reminderBellCount');
+  if(due.length > 0){
+    bell.style.display = 'inline-flex';
+    cnt.textContent = due.length;
+  } else {
+    bell.style.display = 'none';
+  }
+  return due;
+}
+
+function openReminderModal(){
+  const due = getDueRecords();
+  const body = document.getElementById('reminderModalBody');
+  if(!due.length){
+    body.innerHTML = `<div style="text-align:center;padding:2rem;color:var(--success);font-size:0.9rem;font-weight:600">✅ No payments due in the next ${reminderDays} days</div>`;
+  } else {
+    body.innerHTML = due.map(r => {
+      const urgentColor = r.isOverdue ? 'var(--danger)' : r.daysLeft === 0 ? 'var(--danger)' : r.daysLeft <= 1 ? '#c47d00' : 'var(--warning)';
+      const urgentLabel = r.isOverdue
+        ? `⚠ OVERDUE by ${Math.abs(r.daysLeft)} day${Math.abs(r.daysLeft)!==1?'s':''}`
+        : r.daysLeft === 0 ? '🔴 DUE TODAY'
+        : `🟡 Due in ${r.daysLeft} day${r.daysLeft!==1?'s':''}`;
+      const mailSubject = encodeURIComponent(`Payment Reminder: ${r.type} ${r.num} — Due ${r.dueFmt}`);
+      const mailBody    = encodeURIComponent(
+`Dear Team,
+
+This is a reminder that the following payment is due ${r.daysLeft <= 0 ? 'TODAY' : 'in ' + r.daysLeft + ' day' + (r.daysLeft !== 1 ? 's' : '')}.
+
+Company     : ${r.company}
+${r.type} Number  : ${r.num}
+Amount      : ${r.currency} ${parseFloat(r.amount||0).toLocaleString('en-IN',{minimumFractionDigits:2})}
+Due Date    : ${r.dueFmt}
+Status      : ${r.isOverdue ? 'OVERDUE' : 'Upcoming'}
+
+Please arrange for payment at the earliest.
+
+Regards,
+${currentUser}`
+      );
+      const mailTo = encodeURIComponent(reminderEmail);
+      const gmailLink = `https://mail.google.com/mail/?view=cm&fs=1&to=${mailTo}&su=${mailSubject}&body=${mailBody}`;
+
+      return `<div style="background:${r.isOverdue?'rgba(244,63,94,0.05)':'rgba(245,158,11,0.05)'};border:1.5px solid ${r.isOverdue?'rgba(244,63,94,0.25)':'rgba(245,158,11,0.25)'};border-radius:12px;padding:1rem 1.1rem;margin-bottom:0.8rem;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.35rem;">
+              <span class="badge badge-info" style="margin-right:6px">${r.company}</span>
+              <span class="badge ${r.type==='BC'?'badge-purple':'badge-info'}">${r.type}</span>
+              <span style="font-family:'DM Mono',monospace;margin-left:6px">${r.num}</span>
+            </div>
+            <div style="font-size:0.78rem;color:var(--muted);display:flex;gap:1.2rem;flex-wrap:wrap;">
+              <span>💰 <strong style="color:var(--text)">${r.currency} ${parseFloat(r.amount||0).toLocaleString('en-IN',{minimumFractionDigits:2})}</strong></span>
+              <span>📅 Due: <strong style="color:var(--text)">${r.dueFmt}</strong></span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.5rem;">
+            <span style="font-family:'DM Mono',monospace;font-size:0.72rem;font-weight:700;color:${urgentColor}">${urgentLabel}</span>
+            <a href="${gmailLink}" target="_blank" style="background:var(--accent2);color:#fff;padding:0.32rem 0.85rem;border-radius:8px;font-size:0.75rem;font-weight:700;text-decoration:none;font-family:'DM Sans',sans-serif;">✉ Send Email</a>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  // Add "Send All" button if email is set and there are dues
+  const footer = document.querySelector('#reminderModal .modal-footer');
+  if(due.length && reminderEmail){
+    const allSubject = encodeURIComponent(`Payment Reminders — ${due.length} upcoming due dates`);
+    const allBody = encodeURIComponent(
+      `Dear Team,\n\nThe following payments require attention:\n\n` +
+      due.map(r=>`• ${r.type} ${r.num} (${r.company}) — ${r.currency} ${parseFloat(r.amount||0).toLocaleString('en-IN',{minimumFractionDigits:2})} — Due: ${r.dueFmt} — ${r.isOverdue?'OVERDUE':r.daysLeft+' day(s) left'}`).join('\n') +
+      `\n\nPlease arrange payments at the earliest.\n\nRegards,\n${currentUser}`
+    );
+    const allMailTo = encodeURIComponent(reminderEmail);
+    footer.innerHTML = `
+      <span style="font-size:0.72rem;color:var(--muted);font-family:'DM Mono',monospace;flex:1">Showing ${due.length} record(s) due within ${reminderDays} days</span>
+      <a href="https://mail.google.com/mail/?view=cm&fs=1&to=${allMailTo}&su=${allSubject}&body=${allBody}" target="_blank" class="btn btn-primary">✉ Send All in One Email</a>
+      <button class="btn btn-outline" onclick="closeModal('reminderModal')">Close</button>`;
+  }
+  openModal('reminderModal');
+}
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+if(sheetConfig||lcbcSheetConfig||poSheetConfig) updateSyncBar();
+</script>
+</body>
+</html>
